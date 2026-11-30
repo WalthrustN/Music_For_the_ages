@@ -1,50 +1,71 @@
+import { useLayoutEffect, useRef } from 'react'
+import type { Playback } from '../hooks/usePlayback'
 import type { PlayerSide } from '../settings'
+import { TransportButtons } from './Transport'
 
 export function Player({
-  title,
-  artist,
-  videoId,
+  playback,
   side,
   collapsed,
   onToggleCollapsed,
-  onClose,
+  onOpen,
 }: {
-  title: string
-  artist: string
-  videoId: string
+  playback: Playback
   side: PlayerSide
   collapsed: boolean
   onToggleCollapsed: () => void
-  onClose: () => void
+  onOpen: () => void
 }) {
-  const src = `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0`
-  const place = side === 'right'
-    ? 'bottom-24 right-3 sm:right-5'
-    : 'bottom-4 left-3 sm:left-5'
+  const slotRef = useRef<HTMLDivElement>(null)
+  const { controls, current, phase, session, progress, notice, playerFailed } = playback
+
+  useLayoutEffect(() => {
+    controls.registerSlot('mini', slotRef.current)
+    return () => controls.registerSlot('mini', null)
+  }, [controls])
+
+  if (!current || !session) return null
+
+  const atEnd = session.index >= session.tracks.length - 1
+  const fraction = progress.duration > 0 ? Math.min(1, progress.current / progress.duration) : 0
+  const place = side === 'right' ? 'bottom-24 right-3 sm:right-5' : 'bottom-4 left-3 sm:left-5'
+
   return (
-    <section className={`fixed z-30 w-72 overflow-hidden rounded-2xl border border-white/15 bg-neutral-950/95 shadow-2xl ${place}`} aria-label="Now playing">
-      <div className={collapsed ? 'h-0 overflow-hidden' : ''}>
-        <iframe
-          key={videoId}
-          className="aspect-video w-full"
-          src={src}
-          title={`Play ${title} by ${artist}`}
-          allow="autoplay; encrypted-media; picture-in-picture"
-          allowFullScreen
+    <section
+      className={`fixed z-30 w-72 overflow-hidden rounded-2xl border border-white/15 bg-neutral-950/95 shadow-2xl ${place}`}
+      aria-label="Now playing"
+      data-player-bounds
+    >
+      <div className="h-0.5 bg-white/10" aria-hidden="true">
+        <div className="h-full bg-gold" style={{ width: `${fraction * 100}%` }} />
+      </div>
+      <div className={collapsed ? 'h-0 overflow-hidden' : 'aspect-video w-full bg-black'}>
+        <div ref={slotRef} data-player-radius="top" className="h-full w-full" />
+      </div>
+      <div className="flex items-center gap-2 px-3 py-2">
+        <button type="button" className="min-w-0 flex-1 text-left" onClick={onOpen} aria-label={`Open ${current.title}`}>
+          <span className="block truncate font-serif text-ivory">{current.title}</span>
+          <span className="block truncate text-xs text-stone-300">{current.artist}</span>
+          {session.playlistName ? <span className="block truncate text-xs text-gold">{session.playlistName}</span> : null}
+        </button>
+        <TransportButtons
+          phase={phase}
+          atEnd={atEnd}
+          onPrevious={controls.previous}
+          onToggle={controls.toggle}
+          onNext={controls.next}
         />
       </div>
-      <div className="flex items-center justify-between gap-2 px-3 py-2">
-        <p className="min-w-0">
-          <span className="block truncate font-serif text-ivory">{title}</span>
-          <span className="block truncate text-xs text-stone-300">{artist}</span>
-        </p>
-        <button type="button" className="shrink-0 text-sm text-stone-300" onClick={onToggleCollapsed}>
+      <div className="flex justify-end gap-3 px-3 pb-2">
+        <button type="button" className="text-sm text-stone-300" onClick={onToggleCollapsed}>
           {collapsed ? 'Expand' : 'Collapse'}
         </button>
-        <button type="button" className="shrink-0 text-sm text-stone-300" onClick={onClose}>
+        <button type="button" className="text-sm text-stone-300" onClick={controls.close}>
           Close
         </button>
       </div>
+      {playerFailed ? <p className="px-3 pb-2 text-xs text-rose-200" role="status">The player could not load. Playback stays on this page once it does.</p> : null}
+      {notice ? <p className="px-3 pb-2 text-xs text-rose-200" role="status">{notice}</p> : null}
     </section>
   )
 }

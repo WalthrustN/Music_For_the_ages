@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
 
-const YEAR_MIN = 1860
+const YEAR_MIN = 1490
 
 export function YearNav({
   year,

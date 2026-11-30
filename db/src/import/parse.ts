@@ -93,8 +93,8 @@ export function parseCsv(csvText: string): { ok: true; rows: CsvRow[] } | { ok: 
         errors.push({ row, message: `release_year "${releaseText}" is not a whole number` })
       } else {
         releaseYear = Number(releaseText)
-        if (releaseYear < 1800 || releaseYear > YEAR_MAX) {
-          errors.push({ row, message: `release_year ${releaseYear} is outside 1800–${YEAR_MAX}` })
+        if (releaseYear < YEAR_MIN || releaseYear > YEAR_MAX) {
+          errors.push({ row, message: `release_year ${releaseYear} is outside ${YEAR_MIN}–${YEAR_MAX}` })
         }
       }
     }

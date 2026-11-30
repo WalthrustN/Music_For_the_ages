@@ -29,6 +29,18 @@ export function usePlaylists() {
     mutationFn: api.deletePlaylist,
     onSuccess: () => { void refresh() },
   })
+  const rename = useMutation({
+    mutationFn: ({ id, name }: { id: number; name: string }) => api.renamePlaylist(id, name),
+    onSuccess: () => { void refresh() },
+  })
+  const reorder = useMutation({
+    mutationFn: ({ id, songIds }: { id: number; songIds: number[] }) => api.reorderPlaylist(id, songIds),
+    onSuccess: () => { void refresh() },
+  })
+  const clear = useMutation({
+    mutationFn: api.clearPlaylist,
+    onSuccess: () => { void refresh() },
+  })
 
-  return { query, create, add, remove, random, removeList }
+  return { query, create, add, remove, random, removeList, rename, reorder, clear }
 }

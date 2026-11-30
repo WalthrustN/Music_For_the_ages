@@ -29,7 +29,7 @@ export function TopBar({
 }: {
   genres: Genre[]
   genre: string
-  view: 'chart' | 'heatmap' | 'soul'
+  view: 'chart' | 'heatmap' | 'soul' | 'playlist'
   searchRef: RefObject<HTMLInputElement | null>
   onGenre: (slug: string) => void
   onToggleHeatmap: () => void

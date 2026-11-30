@@ -64,4 +64,17 @@ export const api = {
   deletePlaylist: (playlistId: number) => request<{ ok: true }>(`/api/playlists/${playlistId}`, {
     method: 'DELETE',
   }),
+  renamePlaylist: (playlistId: number, name: string) => request<{ playlist: MixPlaylist }>(`/api/playlists/${playlistId}`, {
+    method: 'PATCH',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ name }),
+  }),
+  reorderPlaylist: (playlistId: number, songIds: number[]) => request<{ playlist: MixPlaylist }>(`/api/playlists/${playlistId}/order`, {
+    method: 'PUT',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ songIds }),
+  }),
+  clearPlaylist: (playlistId: number) => request<{ playlist: MixPlaylist }>(`/api/playlists/${playlistId}/songs`, {
+    method: 'DELETE',
+  }),
 }

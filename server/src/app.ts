@@ -8,11 +8,14 @@ import { answerForPlayback, executeTool, messageAsksToPlay, playQuery, TOOL_DEFI
 import type { LLMClient } from './llm/types.js'
 import {
   addSongsToPlaylist,
+  clearMixPlaylist,
   createMixPlaylist,
   createRandomPlaylist,
   deleteMixPlaylist,
   listMixPlaylists,
   removeSongFromPlaylist,
+  renameMixPlaylist,
+  reorderMixPlaylist,
 } from './playlists.js'
 import { parseYouTubeVideoId } from './youtube.js'
 import {
@@ -32,7 +35,7 @@ export type AppDeps = {
   logTools?: boolean
 }
 
-const yearParam = z.coerce.number().int().min(1860).max(2100)
+const yearParam = z.coerce.number().int().min(1490).max(2100)
 
 function parseOr400<T>(schema: ZodType<T>, value: unknown, reply: FastifyReply): T | null {
   const parsed = schema.safeParse(value)
@@ -176,6 +179,41 @@ export async function buildApp(deps: AppDeps) {
     })
     if ('error' in result) return reply.code(result.status).send({ error: result.error })
     return reply.code(201).send(result)
+  })
+
+  app.patch('/api/playlists/:id', async (request, reply) => {
+    if (!deps.writer) return reply.code(503).send({ error: 'Playlist edits are not available.' })
+    const params = parseOr400(z.object({ id: z.coerce.number().int().positive() }), request.params, reply)
+    if (!params) return
+    const body = parseOr400(z.object({ name: z.string().trim().min(1).max(120) }), request.body, reply)
+    if (!body) return
+    const result = await renameMixPlaylist(deps.writer, params.id, body.name)
+    if ('error' in result) return reply.code(result.status).send({ error: result.error })
+    return result
+  })
+
+  app.put('/api/playlists/:id/order', async (request, reply) => {
+    if (!deps.writer) return reply.code(503).send({ error: 'Playlist edits are not available.' })
+    const params = parseOr400(z.object({ id: z.coerce.number().int().positive() }), request.params, reply)
+    if (!params) return
+    const body = parseOr400(
+      z.object({ songIds: z.array(z.number().int().positive()).max(500) }),
+      request.body,
+      reply,
+    )
+    if (!body) return
+    const result = await reorderMixPlaylist(deps.writer, params.id, body.songIds)
+    if ('error' in result) return reply.code(result.status).send({ error: result.error })
+    return result
+  })
+
+  app.delete('/api/playlists/:id/songs', async (request, reply) => {
+    if (!deps.writer) return reply.code(503).send({ error: 'Playlist edits are not available.' })
+    const params = parseOr400(z.object({ id: z.coerce.number().int().positive() }), request.params, reply)
+    if (!params) return
+    const result = await clearMixPlaylist(deps.writer, params.id)
+    if ('error' in result) return reply.code(result.status).send({ error: result.error })
+    return result
   })
 
   app.delete('/api/playlists/:id', async (request, reply) => {
