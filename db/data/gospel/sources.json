@@ -1,37 +1,282 @@
 {
+  "gospel_1640.csv": {
+    "source": "Gospel and spirituals",
+    "official": false,
+    "note": "The Whole Booke of Psalmes Faithfully Translated into English Metre was printed at Cambridge in 1640. Congregations called it the Bay Psalm Book. It is the first book printed in English-speaking North America. Psalm 23 begins The Lord to mee a shepherd is. Richard Mather, John Eliot, and Thomas Welde prepared the translation. The 1640 book prints words and no tunes, and the lines were lined out. The Pilgrims had been singing Henry Ainsworth's Book of Psalmes, printed at Amsterdam in 1612. That psalter is not given a row of its own. Its texts are metrical psalms, not later hymns with names of their own. 1640 is the printing."
+  },
+  "gospel_1700.csv": {
+    "source": "Gospel and spirituals",
+    "official": false,
+    "note": "While Shepherds Watched Their Flocks was printed in 1700 in A Supplement to the New Version of the Psalms. Nahum Tate and Nicholas Brady had published the New Version in 1696. The supplement does not sign its hymns. Hymnals credit Tate. The heading in the book is Song of the Angels at the Nativity of our Blessed Saviour, and the first line was Whilst shepherds watched. 1700 is that printing."
+  },
+  "gospel_1707.csv": {
+    "source": "Gospel and spirituals",
+    "official": false,
+    "note": "All three texts are from Isaac Watts, Hymns and Spiritual Songs (1707). When I Survey the Wondrous Cross was headed Crucifixion to the World by the Cross of Christ. Watts changed a line for the 1709 edition. Alas! and Did My Savior Bleed is his text alone. Ralph E. Hudson added the refrain At the cross, at the cross in 1885. Come, We That Love the Lord is the 1707 text. Robert Lowry added the refrain We're marching to Zion in 1867. The order is a listening order, not a chart rank."
+  },
+  "gospel_1719.csv": {
+    "source": "Gospel and spirituals",
+    "official": false,
+    "note": "Both texts are from Isaac Watts, The Psalms of David Imitated in the Language of the New Testament (1719). Joy to the World is his version of Psalm 98. The tune Antioch, associated with Lowell Mason and adapted from Handel, was paired with it in the nineteenth century. O God, Our Help in Ages Past is his version of Psalm 90. The 1719 opening was Our God, our help in ages past. John Wesley changed Our to O. The tune St. Anne is William Croft's, from 1708. The order is a listening order, not a chart rank."
+  },
+  "gospel_1739.csv": {
+    "source": "Gospel and spirituals",
+    "official": false,
+    "note": "Both texts were printed in 1739 in Hymns and Sacred Poems. Hark! the Herald Angels Sing began Hark, how all the welkin rings. George Whitefield's 1753 collection supplied the familiar opening. William H. Cummings adapted the Mendelssohn tune in 1855. Christ the Lord Is Risen Today began Christ the Lord is ris'n to-day. The alleluias, and the tune Easter Hymn, come from Lyra Davidica (1708). The order is a listening order, not a chart rank."
+  },
+  "gospel_1740.csv": {
+    "source": "Gospel and spirituals",
+    "official": false,
+    "note": "Charles Wesley wrote O for a Thousand Tongues to Sing in 1739, for the anniversary of his conversion on May 21, 1738. It was printed in 1740 in Hymns and Sacred Poems, with Jesus, Lover of My Soul. 1740 is the printing. The order is a listening order, not a chart rank."
+  },
+  "gospel_1747.csv": {
+    "source": "Gospel and spirituals",
+    "official": false,
+    "note": "Love Divine, All Loves Excelling is hymn 9 in Hymns for Those that Seek and Those that have Redemption in the Blood of Jesus Christ, printed by William Strahan in 1747. Charles Wesley wrote the text. The tunes now sung to it came later."
+  },
+  "gospel_1774.csv": {
+    "source": "Gospel and spirituals",
+    "official": false,
+    "note": "William Cowper wrote God Moves in a Mysterious Way in 1773, under the title Light Shining out of Darkness. John Newton printed it in 1774 in Twenty-six Letters on Religious Subjects; to which are added Hymns. It was printed again in Olney Hymns (1779). 1774 is the first printing."
+  },
+  "gospel_1779.csv": {
+    "source": "Gospel and spirituals",
+    "official": false,
+    "note": "Olney Hymns was printed in London in 1779 by John Newton and William Cowper. Amazing Grace is Book I, hymn 41, headed Faith's Review and Expectation. Newton wrote it for his New Year sermon on January 1, 1773. William Walker's Southern Harmony (1835) is the first printing of those words with the tune New Britain. The Sacred Harp, compiled by B. F. White and E. J. King in 1844, set that pairing in four parts. Glorious Things of Thee Are Spoken is Book I, hymn 60. How Sweet the Name of Jesus Sounds is Book I, hymn 57. There Is a Fountain Filled with Blood is Cowper's, Book I, hymn 79, in the same book. The order is a listening order, not a chart rank."
+  },
+  "gospel_1787.csv": {
+    "source": "Gospel and spirituals",
+    "official": false,
+    "note": "Samuel Stennett's text On Jordan's Stormy Banks I Stand was published in 1787. William Walker's Southern Harmony (1835) set it to the tune Promised Land and printed the camp-meeting chorus I am bound for the promised land. 1787 is the text."
+  },
+  "gospel_1840.csv": {
+    "source": "Gospel and spirituals",
+    "official": false,
+    "note": "What Wondrous Love Is This pairs an anonymous text, in print by 1811, with a folk tune written down by James Christopher. William Walker printed words and tune together in the second edition of Southern Harmony (1840). The Sacred Harp of 1844 carried it on. The song is filed as traditional. 1840 is that Southern Harmony printing."
+  },
+  "gospel_1861.csv": {
+    "source": "Gospel and spirituals",
+    "official": false,
+    "note": "Go Down, Moses was first printed in 1861 as sheet music, The Song of the Contrabands: O! Let My People Go, published in New York by Horace Waters. The Rev. Lewis C. Lockwood, chaplain to refugees at Fortress Monroe, wrote down what they sang. Thomas Baker arranged it. Lockwood's note says the song had already been sung for about nine years in Virginia. The chorus begins O! go down, Moses. Filed under the title it is known by, as traditional. 1861 is the printing, not the year it was made up."
+  },
+  "gospel_1864.csv": {
+    "source": "Gospel and spirituals",
+    "official": false,
+    "note": "Robert Lowry wrote the words and music of Shall We Gather at the River in 1864. Hymnals date the song to that year. 1864 is the year he wrote it."
+  },
+  "gospel_1865.csv": {
+    "source": "Gospel and spirituals",
+    "official": false,
+    "note": "Joseph M. Scriven wrote What a Friend We Have in Jesus about 1855, as a poem for his mother. Horace L. Hastings published the words in 1865. Charles C. Converse wrote the tune in 1868, and the words and tune were published together in 1870. Filed by the 1865 printing of the words."
+  },
+  "gospel_1867.csv": {
+    "source": "Gospel and spirituals",
+    "official": false,
+    "note": "Slave Songs of the United States was published in New York by A. Simpson and Co. in 1867, edited by William Francis Allen, Charles Pickard Ware, and Lucy McKim Garrison. Roll, Jordan, Roll is no. 1. Michael, Row the Boat Ashore is no. 31, printed as Michael row the boat ashore. Nobody Knows the Trouble I've Seen is no. 74, printed as Nobody knows the trouble I've had, and filed under the title it is known by. Louis Armstrong's 1938 record of that title stays in jazz. The songs are traditional. 1867 is the printing. The order is a listening order, not a chart rank."
+  },
+  "gospel_1868.csv": {
+    "source": "Gospel and spirituals",
+    "official": false,
+    "note": "Joseph P. Webster wrote the tune of Sweet By and By in 1868, to words by Sanford F. Bennett. 1868 is that publication. Webster is the credit, as the composer of the gospel song."
+  },
+  "gospel_1869.csv": {
+    "source": "Gospel and spirituals",
+    "official": false,
+    "note": "Fanny J. Crosby wrote Jesus, Keep Me Near the Cross in 1869. William H. Doane wrote the tune, Near the Cross, the same year. 1869 is that date."
+  },
+  "gospel_1870.csv": {
+    "source": "Gospel and spirituals",
+    "official": false,
+    "note": "Fanny J. Crosby wrote Pass Me Not, O Gentle Savior in 1868, to a subject William H. Doane gave her. He first printed it in Songs of Devotion (1870). She is named in the index of that book. 1870 is the printing."
+  },
+  "gospel_1871.csv": {
+    "source": "Gospel and spirituals",
+    "official": false,
+    "note": "Philip P. Bliss wrote the words and music of Almost Persuaded in 1871. 1871 is that publication."
+  },
+  "gospel_1872.csv": {
+    "source": "Gospel and spirituals",
+    "official": false,
+    "note": "Swing Low, Sweet Chariot was first printed in 1872 in Jubilee Songs, as Sung by the Jubilee Singers of Fisk University, transcribed by Theodore F. Seward. A later story credits Wallace Willis, a freedman in the Choctaw Nation. That story is not a signed composition, so the song is filed as traditional. 1872 is the printing. I Need Thee Every Hour is from the same year: Annie S. Hawks wrote the words and Robert Lowry the tune. The order is a listening order, not a chart rank."
+  },
+  "gospel_1873.csv": {
+    "source": "Gospel and spirituals",
+    "official": false,
+    "note": "Fanny J. Crosby wrote Blessed Assurance in 1873 after Phoebe Palmer Knapp played her the tune. It was printed that year, including in the Knapp magazine Guide to Holiness and in John R. Sweney's Gems of Praise. Ira D. Sankey later carried it in Gospel Songs. 1873 is the printing."
+  },
+  "gospel_1874.csv": {
+    "source": "Gospel and spirituals",
+    "official": false,
+    "note": "Ira D. Sankey made the tune of The Ninety and Nine in 1874. Elizabeth C. Clephane's poem had been printed in 1868. The song is filed under Sankey, by the tune. Christ Arose, also called by its first line Low in the grave he lay, is Robert Lowry, 1874. Wonderful Words of Life is Philip P. Bliss, 1874. The order is a listening order, not a chart rank."
+  },
+  "gospel_1875.csv": {
+    "source": "Gospel and spirituals",
+    "official": false,
+    "note": "To God Be the Glory is Fanny J. Crosby, with a tune by William H. Doane, printed in 1875. It stayed little known until the Billy Graham crusades used it in the 1950s. Hallelujah, What a Savior opens Man of sorrows! what a name. Philip P. Bliss wrote it in 1875. The order is a listening order, not a chart rank."
+  },
+  "gospel_1876.csv": {
+    "source": "Gospel and spirituals",
+    "official": false,
+    "note": "It Is Well with My Soul: Horatio G. Spafford wrote the text in 1873, and Philip P. Bliss wrote the tune. It was printed in 1876 in Gospel Hymns No. 2. Filed under Bliss, by that printing. Nothing but the Blood of Jesus is Robert Lowry, words and music, 1876. The order is a listening order, not a chart rank."
+  },
+  "gospel_1877.csv": {
+    "source": "Gospel and spirituals",
+    "official": false,
+    "note": "Deep River is a traditional spiritual. The earliest printing Wayne D. Shirley could examine is the 1877 English edition of J. B. T. Marsh, The Story of the Jubilee Singers, with Their Songs. It is not in the 1872 Jubilee Songs. Harry T. Burleigh's concert arrangement was published later, in 1916 and 1917. Paul Robeson's Victor record is filed in 1927. 1877 is the printing checked here, not the year the song was made up."
+  },
+  "gospel_1887.csv": {
+    "source": "Gospel and spirituals",
+    "official": false,
+    "note": "Anthony J. Showalter wrote the tune of Leaning on the Everlasting Arms in 1887, and Elisha A. Hoffman wrote the words. 1887 is that publication. Showalter is the credit, as the composer."
+  },
+  "gospel_1901.csv": {
+    "source": "Gospel and spirituals",
+    "official": false,
+    "note": "Wade in the Water is a traditional spiritual. The words were first printed in 1901 in New Jubilee Songs as Sung by the Fisk Jubilee Singers, compiled by Frederick J. Work and John Wesley Work Jr. The song is older than that book. The Sunset Four Jubilee Singers made the first commercial record in 1925. 1901 is the printing."
+  },
+  "gospel_1905.csv": {
+    "source": "Gospel and spirituals",
+    "official": false,
+    "note": "Charles Albert Tindley published We'll Understand It Better By and By and The Storm Is Passing Over in Soul Echoes (1905), while he was pastor of Bainbridge Street Methodist Episcopal Church in Philadelphia. Stand by Me was published with them in 1905. It is Tindley's hymn, not Ben E. King's 1961 song. Francis A. Clark notated tunes for him. His Eye Is on the Sparrow is Charles H. Gabriel's tune, to words by Civilla D. Martin, 1905. Mahalia Jackson's Apollo record is filed in 1951. The order is a listening order, not a chart rank."
+  },
+  "gospel_1907.csv": {
+    "source": "Gospel and spirituals",
+    "official": false,
+    "note": "Will the Circle Be Unbroken was printed in 1907, words by Ada R. Habershon and music by Charles H. Gabriel. The Carter Family's later song changes the refrain to Can the circle be unbroken. 1907 is Gabriel's hymn."
+  },
+  "gospel_1912.csv": {
+    "source": "Gospel and spirituals",
+    "official": false,
+    "note": "C. Austin Miles wrote the words and music of In the Garden in 1912. 1912 is that date."
+  },
+  "gospel_1915.csv": {
+    "source": "Gospel and spirituals",
+    "official": false,
+    "note": "George Bennard wrote The Old Rugged Cross across 1912 and 1913 and copyrighted it on February 13, 1913. The first confirmed printing in a songbook is Heart and Life Songs (Chicago: Institute Press, 1915), which he helped edit. 1915 is that songbook."
+  },
+  "gospel_1916.csv": {
+    "source": "Gospel and spirituals",
+    "official": false,
+    "note": "Charles Albert Tindley's Leave It There was first securely published in 1916. The full line is Take your burden to the Lord and leave it there. His 1905 hymns are filed in 1905."
+  },
   "gospel_1925.csv": {
     "source": "Gospel and spirituals",
     "official": false,
-    "note": "Paul Robeson recorded Steal Away on July 27, 1925 in Camden, with Lawrence Brown at the piano. Victor 19742 was issued in 1925. The label reads Steal Away. The spiritual is also known as Steal Away to Jesus."
+    "note": "Paul Robeson recorded in Camden with Lawrence Brown at the piano. Were You There and Steal Away were issued together on Victor 19742. The master of Steal Away was made on July 27, 1925. The label title of the other side is Were You There? (When They Crucified My Lord). Joshua Fit the Battle of Jericho is a vocal duet with Brown, recorded on July 30, 1925 and issued in October 1925 on Victor 19743. The label reads Joshua fit de battle ob Jericho. Steal Away is also known as Steal Away to Jesus. The two sides of 19742 are listed before 19743."
+  },
+  "gospel_1926.csv": {
+    "source": "Gospel and spirituals",
+    "official": false,
+    "note": "Arizona Dranes recorded her first gospel sides for OKeh in Chicago in 1926, singing and playing piano, including a session on June 17. My Soul Is a Witness for the Lord, Crucifixion, and John Said He Saw a Number are titles from that year. They are among the earliest commercial gospel records with that kind of piano. The order is a listening order, not a chart rank."
+  },
+  "gospel_1927.csv": {
+    "source": "Gospel and spirituals",
+    "official": false,
+    "note": "Paul Robeson recorded Deep River in New York on May 10, 1927, with Lawrence Brown at the piano. Victor 20793 was issued in September 1927. The label credits H. T. Burleigh's arrangement. The spiritual's printing is filed in 1877 under Traditional."
   },
   "gospel_1928.csv": {
     "source": "Gospel and spirituals",
     "official": false,
-    "note": "Blind Willie Johnson recorded both sides in Dallas on December 3, 1927, singing alone. Jesus Make Up My Dying Bed was issued on Columbia 14276-D on January 20, 1928. If I Had My Way I'd Tear the Building Down was issued on Columbia 14343-D on August 30, 1928. Willie B. Harris sings on his 1930 records, not these. The order follows the issue dates."
+    "note": "Blind Willie Johnson recorded these sides in Dallas on December 3, 1927, singing alone. Jesus Make Up My Dying Bed was issued on Columbia 14276-D on January 20, 1928. It's Nobody's Fault but Mine was issued on Columbia 14303-D on April 20, 1928, backed with Dark Was the Night, Cold Was the Ground, which stays in the blues list. If I Had My Way I'd Tear the Building Down was issued on Columbia 14343-D on August 30, 1928. Willie B. Harris sings on his 1930 records, not these. The order follows the issue dates."
   },
   "gospel_1930.csv": {
     "source": "Gospel and spirituals",
     "official": false,
-    "note": "Can't Nobody Hide from God is Blind Willie Johnson with Willie B. Harris, recorded in Atlanta on April 20, 1930 and issued on Columbia 14556-D. It is not a Willie Mae Williams record."
+    "note": "Both sides were recorded in Atlanta on April 20, 1930, with Willie B. Harris. John the Revelator was issued on Columbia 14530-D on June 30, 1930. Can't Nobody Hide from God was issued on Columbia 14556-D. It is not a Willie Mae Williams record. The order follows the issue."
   },
   "gospel_1937.csv": {
     "source": "Gospel and spirituals",
     "official": false,
-    "note": "Thomas A. Dorsey wrote Precious Lord, Take My Hand in August 1932, after his wife and infant son died. He published it in 1938. The first record is the Heavenly Gospel Singers, Bluebird B-6846, released on March 10, 1937."
+    "note": "Thomas A. Dorsey wrote Precious Lord, Take My Hand in August 1932, after his wife and infant son died. He published it in 1938, and that publication is filed in 1938 under his name. The first record is the Heavenly Gospel Singers, Bluebird B-6846, released on March 10, 1937. Golden Gate Gospel Train is the Golden Gate Jubilee Quartet, the name on the label, from their August 1937 Bluebird session, issued on Bluebird 7126. Peace in the Valley is filed under Dorsey in the year he wrote it, 1937, for Mahalia Jackson. The Soul Stirrers' record of it is in 1951. The order is a listening order, not a chart rank."
+  },
+  "gospel_1938.csv": {
+    "source": "Gospel and spirituals",
+    "official": false,
+    "note": "Sister Rosetta Tharpe recorded Rock Me for Decca on October 31, 1938, at her first session. It is her record of Thomas A. Dorsey's Hide Me in Thy Bosom. Rock My Soul is the Golden Gate Jubilee Quartet on Bluebird 7804. The session date given for that master is August 10, 1938. The longer name is Rock My Soul in the Bosom of Abraham. Their 1938 John the Revelator is a different record from Blind Willie Johnson's 1930 side. Precious Lord, Take My Hand is Dorsey's 1938 publication. He wrote it in August 1932. The Heavenly Gospel Singers' 1937 record stays in 1937. The order is a listening order, not a chart rank."
   },
   "gospel_1939.csv": {
     "source": "Gospel and spirituals",
     "official": false,
     "note": "Sister Rosetta Tharpe recorded This Train in New York on January 10, 1939. Decca 2558 was issued that year, with her on vocal and electric guitar."
   },
+  "gospel_1945.csv": {
+    "source": "Gospel and spirituals",
+    "official": false,
+    "note": "Sister Rosetta Tharpe recorded Strange Things Happening Every Day in late 1944, with Sammy Price on piano. It reached No. 2 on Billboard's race records chart in April 1945. Filed by that hit year."
+  },
   "gospel_1947.csv": {
     "source": "Gospel and spirituals",
     "official": false,
     "note": "Mahalia Jackson recorded Move On Up a Little Higher for Apollo on September 12, 1947. It was the first gospel record to sell a million copies."
   },
+  "gospel_1948.csv": {
+    "source": "Gospel and spirituals",
+    "official": false,
+    "note": "Sister Rosetta Tharpe and Marie Knight recorded Up Above My Head in New York on November 24, 1947. Decca issued it in 1948. It reached No. 6 on Billboard's race records chart. The full line is Up above my head I hear music in the air."
+  },
+  "gospel_1950.csv": {
+    "source": "Gospel and spirituals",
+    "official": false,
+    "note": "The Ward Singers' Surely God Is Able, Clara Ward's arrangement of a W. Herbert Brewster song, was issued on Gotham in 1950. It became the first million-selling record by a gospel group. Marion Williams shares the lead. Our Father (Which Art in Heaven) is the Five Blind Boys of Mississippi on Peacock, 1950, with Archie Brownlee on lead. This is not the Five Blind Boys of Alabama. The order is a listening order, not a chart rank."
+  },
   "gospel_1951.csv": {
     "source": "Gospel and spirituals",
     "official": false,
-    "note": "The Soul Stirrers recorded Jesus Gave Me Water on March 1, 1951, with Sam Cooke on lead. Specialty 802 was issued in May 1951, backed with Peace in the Valley. Lucie Campbell wrote it."
+    "note": "The Soul Stirrers recorded Jesus Gave Me Water and Peace in the Valley on March 1, 1951, with Sam Cooke on lead. Specialty 802 was issued in May 1951. Lucie Campbell wrote Jesus Gave Me Water. Thomas A. Dorsey wrote Peace in the Valley in 1937, filed under his name in that year. Mahalia Jackson recorded His Eye Is on the Sparrow and How I Got Over on July 7, 1951. Apollo 246, His Eye Is on the Sparrow, was in the trade papers on October 13, 1951. Apollo 248, How I Got Over, followed about November 1951. Civilla D. Martin and Charles H. Gabriel's 1905 hymn is filed in 1905. W. Herbert Brewster wrote How I Got Over. The order is a listening order, not a chart rank."
+  },
+  "gospel_1952.csv": {
+    "source": "Gospel and spirituals",
+    "official": false,
+    "note": "Mahalia Jackson recorded In the Upper Room on March 21, 1952 for Apollo, in two parts. It sold a million copies. Trouble in My Way is the Dixie Hummingbirds on Peacock, 1952, with Ira Tucker. The order is a listening order, not a chart rank."
+  },
+  "gospel_1953.csv": {
+    "source": "Gospel and spirituals",
+    "official": false,
+    "note": "Let's Go Out to the Programs is the Dixie Hummingbirds on Peacock, 1953. On it they imitate the gospel groups they shared programs with. Precious Memories is the Five Blind Boys of Mississippi on Peacock, 1953. Don Robey wrote it. Archie Brownlee sings lead. The order is a listening order, not a chart rank."
+  },
+  "gospel_1956.csv": {
+    "source": "Gospel and spirituals",
+    "official": false,
+    "note": "The Staple Singers recorded Uncloudy Day on September 11, 1956 at Universal Recording in Chicago. Vee-Jay issued it that year, with Mavis Staples. The hymn is Josiah K. Alwood's The Unclouded Day. Mahalia Jackson's Precious Lord, Take My Hand is on the Columbia album Bless This House (CL 899, 1956). The Heavenly Gospel Singers' 1937 record and Dorsey's 1938 publication stay in those years. The Soul Stirrers recorded Touch the Hem of His Garment in March 1956 for Specialty. Sam Cooke wrote it and sang lead. The order is a listening order, not a chart rank."
+  },
+  "gospel_1957.csv": {
+    "source": "Gospel and spirituals",
+    "official": false,
+    "note": "Christian's Automobile is the Dixie Hummingbirds on Peacock, 1957, with Ira Tucker. It is one of the quartet records from their Peacock years. Loves Me Like a Rock is filed in 1973."
+  },
+  "gospel_1959.csv": {
+    "source": "Gospel and spirituals",
+    "official": false,
+    "note": "The Swan Silvertones issued Mary Don't You Weep on Vee-Jay in 1959. The label title is Oh Mary Don't You Weep. Claude Jeter sings lead, including the line I'll be a bridge over deep water if you trust in my name."
+  },
+  "gospel_1963.csv": {
+    "source": "Gospel and spirituals",
+    "official": false,
+    "note": "James Cleveland recorded Peace Be Still with the Angelic Choir on the evening of September 19, 1963, at Trinity Temple Seventh Day Adventist Church in Newark. The choir's home, First Baptist Church in Nutley, was being rebuilt. Savoy issued the album late in 1963. The hymn they sing is Mary Ann Baker and Horatio R. Palmer's Master, the Tempest Is Raging, from 1874. This record is the one that made the title a gospel standard."
+  },
+  "gospel_1965.csv": {
+    "source": "Gospel and spirituals",
+    "official": false,
+    "note": "The Staple Singers first issued Why? (Am I Treated So Bad) on December 30, 1965, as the B-side of Epic 5-9880, What Are They Doing? (In Heaven Today). Pops Staples wrote it and sang it. The album Why followed in 1966. Their 1972 soul hit I'll Take You There stays in the soul list. 1965 is the single."
+  },
+  "gospel_1969.csv": {
+    "source": "Gospel and spirituals",
+    "official": false,
+    "note": "The Edwin Hawkins Singers' Oh Happy Day was issued on Pavilion 20001 in 1969, with Dorothy Morrison on lead. It reached No. 4 on the Billboard Hot 100 and No. 2 on the R&B chart. The text comes from Philip Doddridge's 1755 hymn O Happy Day, That Fixed My Choice. Hawkins arranged it. 1969 is the hit single."
+  },
+  "gospel_1972.csv": {
+    "source": "Gospel and spirituals",
+    "official": false,
+    "note": "Aretha Franklin recorded Amazing Grace and How I Got Over on January 13 and 14, 1972 at New Temple Missionary Baptist Church in Los Angeles. James Cleveland played piano and directed the Southern California Community Choir. Atlantic issued the album Amazing Grace in June 1972. My Tribute (To God Be the Glory) is Andraé Crouch and the Disciples, from the Light album Keep On Singin' (1972). The order is a listening order, not a chart rank."
+  },
+  "gospel_1973.csv": {
+    "source": "Gospel and spirituals",
+    "official": false,
+    "note": "The Dixie Hummingbirds' own record of Loves Me Like a Rock was issued in 1973 and won the Grammy for Best Soul Gospel Performance. Paul Simon's Columbia single of the same year featured the group and was the pop hit. This row is their gospel record."
+  },
+  "gospel_1976.csv": {
+    "source": "Gospel and spirituals",
+    "official": false,
+    "note": "Andraé Crouch and the Disciples issued Soon and Very Soon on the Light album This Is Another Day (LS-5683) in 1976. The album copyright was registered on October 4, 1976. A single followed as Light LS-623."
   }
 }

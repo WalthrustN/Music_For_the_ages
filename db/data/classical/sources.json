@@ -1,8 +1,373 @@
 {
+  "classical_1492.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Quis dabit capiti meo aquam is Heinrich Isaac's lament for Lorenzo de' Medici, who died on April 8, 1492. Angelo Poliziano wrote the text. The Medici Chansonnier, copied in 1492–94, is an early source."
+  },
+  "classical_1539.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Innsbruck, ich muss dich lassen is filed by its first printed music, in Georg Forster's collection of 1539. A 1498 Augsburg broadsheet names the tune, but no notes from that year survive. A second setting of Isaac's was printed in 1541."
+  },
+  "classical_1565.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "If Ye Love Me was first printed in 1565 in John Day's Certaine Notes. The Wanley partbooks, from about 1548–1550, already contain it. 1565 is the publication, as with later pieces filed by their print."
+  },
+  "classical_1567.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Missa Papae Marcelli was published in Rome in 1567 in Palestrina's second book of masses. Why Fum'th in Fight and Tallis's Canon are the third and eighth tunes in Archbishop Parker's psalter, printed by John Day in 1567."
+  },
+  "classical_1570.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Spem in alium, for forty voices, has no autograph and no documented premiere. It is usually placed about 1570, and 1573 is another suggestion. It is filed in 1570 so the motet has a place here. That year is not a premiere."
+  },
+  "classical_1575.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "O nata lux and Emendemus in melius were printed in 1575 in Cantiones sacrae, the collection Thomas Tallis and William Byrd published together under their royal patent."
+  },
+  "classical_1581.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Il primo libro de madrigali here is Palestrina's first book of madrigals for five voices, printed in Venice by Gardano in 1581. His first book for four voices is a different publication, from 1555."
+  },
+  "classical_1587.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Sicut cervus, with its second part Sitivit anima mea, was printed in 1587 in Milan in the second book of four-voice motets."
+  },
+  "classical_1591.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "The Battle and Sellinger's Round are in My Ladye Nevells Booke, the keyboard manuscript John Baldwin finished for Lady Nevell in 1591. The manuscript spells the battle piece The Battell."
+  },
+  "classical_1593.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Byrd's Mass for Four Voices was printed in secret, without a date on the edition. The three Latin masses are usually placed about 1592–1593. It is filed in 1593, the late end of that estimate."
+  },
+  "classical_1597.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Come Again and Come, Heavy Sleep are from Dowland's First Booke of Songes or Ayres, printed in London by Peter Short in 1597."
+  },
+  "classical_1600.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Flow My Tears and Fine Knacks for Ladies are from Dowland's Second Booke of Songs, printed in 1600. The lute pavan Lachrimae, the instrumental twin of Flow My Tears, was already in circulation."
+  },
+  "classical_1604.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Lachrimae, or Seaven Teares, for five viols and lute, was printed in London in 1604. Its first pavan is the consort setting of Flow My Tears."
+  },
+  "classical_1605.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Ave verum corpus is from Byrd's Gradualia, book 1, printed in 1605. Cruda Amarilli opens Monteverdi's fifth book of madrigals, printed in Venice in 1605."
+  },
+  "classical_1607.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "L'Orfeo was first played on February 24, 1607 at the ducal palace in Mantua, for the Accademia degli Invaghiti. The score was printed in Venice in 1609."
+  },
+  "classical_1608.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Lamento d'Arianna, opening Lasciatemi morire, is the only music that survives from the opera Arianna. Arianna was played in Mantua on May 28, 1608 for the wedding of Francesco Gonzaga and Margaret of Savoy. Monteverdi later published the lament as a madrigal in 1614."
+  },
+  "classical_1610.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Vespro della Beata Vergine was printed in Venice in 1610 by Ricciardo Amadino and dedicated to Pope Paul V. No premiere is documented, so the year is the publication."
+  },
+  "classical_1619.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Psalmen Davids, for multiple choirs, was printed in Dresden in 1619, early in Schütz's time as Kapellmeister to the Elector of Saxony."
+  },
+  "classical_1636.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Musikalische Exequien was written for the funeral of Heinrich Posthumus Reuss on February 4, 1636 in Gera, and printed that year. Schütz set the scriptural verses the count had chosen for his coffin."
+  },
+  "classical_1643.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "The Coronation of Poppea was staged in Venice during Carnival 1643 at the Teatro Santi Giovanni e Paolo. Monteverdi's name is on the work. Scholars still dispute how much of the surviving score is his."
+  },
+  "classical_1650.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Saul, Saul, was verfolgst du mich, SWV 415, was printed in 1650 in the third book of Symphoniae sacrae."
+  },
+  "classical_1664.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Schütz's Christmas Historia was heard at the Dresden court around Christmas 1660. The score that survives, with his own recitatives for the Evangelist, is the copy he wrote out in 1664. It is filed in 1664."
+  },
+  "classical_1670.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "The Turkish March is the marche pour la cérémonie des Turcs from Le Bourgeois gentilhomme. Lully and Molière's comédie-ballet was first played at Chambord on October 14, 1670 for Louis XIV."
+  },
+  "classical_1676.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Atys, the tragédie en musique Lully wrote with Quinault, was first played at Saint-Germain-en-Laye on January 10, 1676. Louis XIV favored it enough that it was later called the king's opera."
+  },
+  "classical_1677.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Lully's Te Deum was written in 1677. At a performance on January 8, 1687 he struck his foot with the staff he used to beat time. He died that March of the injury."
+  },
+  "classical_1680.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Membra Jesu Nostri, BuxWV 75, is dated 1680 in the manuscript Buxtehude sent to Gustav Düben. Pachelbel's Canon in D, the Canon and Gigue for three violins and continuo, has no known date. Suggested years run from 1680 to 1706. A wedding in 1694 has been proposed, and one study argues it cannot be earlier than a chaconne printed in 1696. The oldest surviving copy was made between 1838 and 1842. The Canon is listed in 1680, the early end of that range, so it has a place here. That is not a premiere."
+  },
+  "classical_1683.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Phaëton, with a libretto by Quinault, was first played at Versailles on January 6, 1683, and at the Paris Opéra on April 27, 1683."
+  },
+  "classical_1686.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Armide, Lully's last completed tragédie en musique, was first played at the Paris Opéra on February 15, 1686. Quinault returned to write the libretto. The passacaille in Act V is the famous dance."
+  },
+  "classical_1689.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Dido's Lament, When I am laid in earth, is from Dido and Aeneas. The opera had been composed by the summer of 1688 and was played at Josias Priest's girls' school in Chelsea by the end of 1689. It is filed in 1689, the year of that school performance. Some scholars place the first performance earlier."
+  },
+  "classical_1691.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "King Arthur, or The British Worthy, was staged in London in 1691 at the Dorset Garden Theatre. John Dryden wrote the text. The work is a semi-opera: the principal characters speak, and Purcell's music is for the supernatural scenes."
+  },
+  "classical_1692.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "The Fairy Queen was first played at Dorset Garden on May 2, 1692. It is a semi-opera built around an adaptation of A Midsummer Night's Dream. Shakespeare's lines are spoken, not set."
+  },
+  "classical_1694.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Sound the Trumpet is the duet from Come, Ye Sons of Art, the ode for Queen Mary's birthday. It was performed on April 30, 1694."
+  },
+  "classical_1695.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Music for the Funeral of Queen Mary was written for the service at Westminster Abbey on March 5, 1695. Mary II had died on December 28, 1694. The Abdelazer Rondeau is from Purcell's incidental music for the 1695 revival of Aphra Behn's play. Benjamin Britten used that rondeau in 1945."
+  },
+  "classical_1699.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Hexachordum Apollinis, six arias with variations for keyboard, was printed in Nuremberg in 1699. Pachelbel dedicated it to Dietrich Buxtehude and Ferdinand Tobias Richter."
+  },
+  "classical_1700.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "La Folia is the twelfth sonata in Corelli's Op. 5 violin sonatas, printed in Rome on January 1, 1700 and dedicated to Sophie Charlotte of Brandenburg."
+  },
+  "classical_1711.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Lascia ch'io pianga is from Rinaldo, first played at the Queen's Theatre in the Haymarket on February 24, 1711. Handel had used the melody before, in Almira in 1705 and Il trionfo del Tempo in 1707. The aria in this form belongs to Rinaldo."
+  },
+  "classical_1713.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Sheep May Safely Graze is the aria Schafe können sicher weiden from the Hunt Cantata, Was mir behagt, BWV 208. It was first played in February 1713 at Weissenfels for the birthday of Duke Christian of Saxe-Weissenfels."
+  },
+  "classical_1714.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "The Christmas Concerto is Concerto grosso Op. 6 No. 8, marked fatto per la notte di Natale. Corelli's twelve concerti grossi were printed in Amsterdam in 1714, the year after he died."
+  },
+  "classical_1715.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Vivaldi's Gloria, RV 589, survives in an undated autograph and was written for the Pio Ospedale della Pietà. It is usually placed about 1715. The year on this list is that estimate, not a documented premiere."
+  },
+  "classical_1717.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Water Music was played on the Thames on July 17, 1717 for George I. The king's river party ran from Whitehall toward Chelsea, with Handel's music performed from a barge."
+  },
+  "classical_1720.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Both works on this list are estimates. The autograph of Bach's cello suites is lost, and they are usually placed about 1717–1723, during his years in Cöthen. Cello Suite No. 1 is filed in 1720, the middle of that range. Vivaldi's Concerto for Strings in G minor, RV 152, is an undated autograph in Turin. A usual estimate is 1720–1724, and the Andante molto e sempre pianissimo is its second movement."
+  },
+  "classical_1721.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "The Brandenburg Concertos are the six concertos Bach copied out for Christian Ludwig, Margrave of Brandenburg. The dedication is dated March 24, 1721. Individual concertos were written earlier and gathered for that manuscript."
+  },
+  "classical_1722.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "The Well-Tempered Clavier, Book 1, has a title page dated 1722, from Bach's years in Cöthen. Book 2 followed in 1742 and is a separate work."
+  },
+  "classical_1723.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Jesu, Joy of Man's Desiring is the English name for the chorale that closes both parts of Cantata BWV 147, Herz und Mund und Tat und Leben. Bach led it at the Nikolaikirche in Leipzig on July 2, 1723, for the Feast of the Visitation. The German text of this movement is Jesus bleibet meine Freude, set to a tune by Johann Schop."
+  },
+  "classical_1724.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "The St John Passion was first performed on Good Friday, April 7, 1724, at the Nikolaikirche in Leipzig. Bach revised it several times afterward."
+  },
+  "classical_1725.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Spring, Summer, Autumn, and Winter are The Four Seasons, the first four concertos of Il cimento dell'armonia e dell'inventione, Op. 8. Michel-Charles Le Cène printed the set in Amsterdam in 1725, with a dedication to Count Morzin. They are RV 269, 315, 293, and 297. Largo e pianissimo sempre is the second movement of Spring."
+  },
+  "classical_1727.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "The St Matthew Passion was probably first performed on Good Friday, April 11, 1727, at the Thomaskirche in Leipzig. Older accounts put the first performance in 1729, and Bach revised the score by 1736. Zadok the Priest was written for the coronation of George II and sung at Westminster Abbey on October 11, 1727."
+  },
+  "classical_1731.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Orchestral Suite No. 3, BWV 1068, has no autograph and is usually placed about 1731. The Air is the second movement. August Wilhelmj's Air on the G String is a nineteenth-century arrangement of that Air, not a separate Bach work."
+  },
+  "classical_1733.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "The Sarabande in D minor is the third movement of Handel's Suite in D minor, HWV 437. John Walsh printed it in 1733 in the second volume of Suites de pièces. Handel had probably written the keyboard suites earlier. 1733 is the publication."
+  },
+  "classical_1738.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Keyboard Concerto No. 1 in D minor, BWV 1052, and Keyboard Concerto No. 5 in F minor, BWV 1056, were copied into Bach's manuscript of harpsichord concertos around 1738. No. 1 reworks an earlier violin concerto. The Largo of No. 5 is the slow movement from the video."
+  },
+  "classical_1741.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "The Goldberg Variations were printed in 1741 as the fourth part of the Clavier-Übung, by Balthasar Schmid in Nuremberg. The story that Count Keyserling commissioned them for his harpsichordist Goldberg is later than the print."
+  },
+  "classical_1742.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Messiah was first performed on April 13, 1742 at the Fishamble Street Music Hall in Dublin. Handel had finished the score in London in September 1741."
+  },
+  "classical_1749.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Music for the Royal Fireworks was played in Green Park on April 27, 1749, after a public rehearsal at Vauxhall on April 21. The Arrival of the Queen of Sheba is the sinfonia that opens Act III of Solomon, first played at Covent Garden on March 17, 1749. Bach assembled the Mass in B minor around 1748–1749 from new music and earlier movements. It was not performed complete in his lifetime, and it is filed in 1749."
+  },
+  "classical_1762.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Che farò senza Euridice is from Orfeo ed Euridice. Gluck's opera was first played at the Burgtheater in Vienna on October 5, 1762, with a libretto by Ranieri de' Calzabigi. Gaetano Guadagni sang Orfeo. The famous Dance of the Blessed Spirits was not in this score. It was added for Paris in 1774."
+  },
+  "classical_1765.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Haydn's Cello Concerto No. 1 in C major, Hob. VIIb:1, was written for the Esterházy cellist Joseph Weigl between 1761 and 1765. It is filed in 1765, the late end of that range. The score was missing until the twentieth century. The Adagio is the second movement."
+  },
+  "classical_1767.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Alceste was first played at the Burgtheater in Vienna on December 26, 1767. Calzabigi wrote the libretto. Gluck revised it for Paris in 1776. This year is the Vienna premiere."
+  },
+  "classical_1771.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "The Minuet in E major is the third movement of Boccherini's String Quintet in E major, G. 275. His catalog dates the quintet to 1771."
+  },
+  "classical_1772.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Salzburg Symphony No. 3 is the nickname for the Divertimento in F major, K. 138, one of three Salzburg divertimenti Mozart wrote in 1772. The Andante is the second movement."
+  },
+  "classical_1773.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Exsultate, jubilate, K. 165, was first sung on January 17, 1773 at the Theatine church of San Antonio in Milan. The soprano was the castrato Venanzio Rauzzini, and Mozart wrote the motet for him."
+  },
+  "classical_1774.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Dance of the Blessed Spirits is the flute dance Gluck added for the Paris version of Orpheus, Orphée et Eurydice. That version was first played at the Paris Opéra on August 2, 1774. It is not in the Vienna Orfeo of 1762, even though the video labels the dance with the Vienna catalog number."
+  },
+  "classical_1778.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Flute Concerto No. 1 in G major, K. 313, was written in Mannheim in 1778 for the Dutch amateur Ferdinand Dejean. The Adagio and the Rondo, marked tempo di menuetto, are the second and third movements."
+  },
+  "classical_1779.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Iphigénie en Tauride was first played at the Paris Opéra on May 18, 1779. Nicolas-François Guillard wrote the libretto."
+  },
+  "classical_1780.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Musica notturna delle strade di Madrid is the String Quintet in C major, G. 324, Op. 30 No. 6. Boccherini dated the Op. 30 quintets 1780. He did not publish this one. The first print came in 1921. It is filed in 1780, the year he gave it, not the year of that later edition."
+  },
+  "classical_1783.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Rondo alla Turca is the finale of Mozart's Piano Sonata No. 11 in A major, K. 331. Studies of his paper place the sonata in 1783. Older editions said 1778. Haydn's Cello Concerto No. 2 in D major, Hob. VIIb:2, is entered in his catalog for 1783 and was written for Anton Kraft. The Adagio is its second movement."
+  },
+  "classical_1785.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Piano Concerto No. 21 in C major, K. 467, was finished on March 9, 1785. Mozart played it the next day at the Burgtheater in Vienna. The Andante is the second movement."
+  },
+  "classical_1787.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Eine kleine Nachtmusik, K. 525, is dated August 10, 1787 in Mozart's own catalog of his works."
+  },
+  "classical_1788.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Symphony No. 40 in G minor, K. 550, is dated July 25, 1788 in Mozart's catalog. Symphony No. 41 in C major, K. 551, the Jupiter, is dated August 10, 1788. The Jupiter nickname came later."
+  },
+  "classical_1791.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "The Magic Flute, K. 620, was first played on September 30, 1791 at the Freihaustheater auf der Wieden in Vienna. Emanuel Schikaneder wrote the libretto and sang Papageno. The Requiem, K. 626, was unfinished when Mozart died on December 5, 1791. Franz Xaver Süssmayr's completion was sung in Vienna on January 2, 1793. The Requiem is filed in 1791, the year Mozart wrote it."
+  },
+  "classical_1792.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "The Surprise Symphony is Symphony No. 94 in G major. Haydn composed it in 1791, and it was first played on March 23, 1792 at the Hanover Square Rooms in London, in Johann Peter Salomon's concert series."
+  },
+  "classical_1795.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "The London Symphony here is Symphony No. 104 in D major, the last of the twelve London symphonies. Haydn led it at his benefit concert in the King's Theatre on May 4, 1795."
+  },
+  "classical_1797.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "The Emperor Quartet is String Quartet Op. 76 No. 3. Its slow movement varies Gott erhalte Franz den Kaiser, the hymn Haydn wrote for the Emperor's birthday on February 12, 1797. Artaria published the Op. 76 quartets in 1799. The quartet is filed in 1797."
+  },
+  "classical_1798.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "The Creation, Die Schöpfung, was first heard on April 29, 1798 at the Palais Schwarzenberg in Vienna, for an invited audience. The first public performance was at the Burgtheater on March 19, 1799. This year is the first performance."
+  },
+  "classical_1800.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Haydn's Trumpet Concerto in E-flat, Hob. VIIe:1, was written in 1796 for Anton Weidinger's keyed trumpet. Weidinger first played it on March 28, 1800 at the Burgtheater in Vienna. This year is that premiere."
+  },
   "classical_1867.csv": {
     "source": "Classical works",
     "official": false,
-    "note": "The Blue Danube, An der schönen blauen Donau, Op. 314, was first sung in Vienna on February 15, 1867. The orchestral waltz is the form that lasted. The archive now starts at 1860 so this year can be filed."
+    "note": "The Blue Danube, An der schönen blauen Donau, Op. 314, was first sung in Vienna on February 15, 1867. The orchestral waltz is the form that lasted."
   },
   "classical_1883.csv": {
     "source": "Classical works",
@@ -43,5 +408,15 @@
     "source": "Classical works",
     "official": false,
     "note": "Rhapsody in Blue was premiered on February 12, 1924 at Aeolian Hall in New York. Gershwin played the piano with Paul Whiteman and His Orchestra. Ferde Grofé orchestrated it."
+  },
+  "classical_1925.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "Concerto in F was premiered on December 3, 1925 at Carnegie Hall. Gershwin played the piano. Walter Damrosch conducted the New York Symphony Orchestra. Rhapsody in Blue, from 1924, stays in that year. Both are concert works on the jazz and classical line, and they are filed with classical because Rhapsody in Blue was already there."
+  },
+  "classical_1928.csv": {
+    "source": "Classical works",
+    "official": false,
+    "note": "An American in Paris was premiered on December 13, 1928 at Carnegie Hall. Walter Damrosch conducted the New York Philharmonic. Rhapsody in Blue stays in 1924, and the Concerto in F stays in 1925."
   }
 }

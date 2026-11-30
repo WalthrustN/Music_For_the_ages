@@ -3,6 +3,7 @@ import type { AddressInfo } from 'node:net'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { buildApp } from '../src/app.js'
 import { executeTool, type ToolContext } from '../src/llm/tools.js'
+import { clearMixPlaylist, createMixPlaylist, renameMixPlaylist, reorderMixPlaylist } from '../src/playlists.js'
 
 const reader = new PrismaClient({ datasourceUrl: process.env.DATABASE_URL_READONLY })
 
@@ -227,6 +228,40 @@ describe('mix playlists', () => {
       name: 'Nope',
     }, { lastSearch: null }, writer) as { error?: string }
     expect(unknown.error).toMatch(/Unknown genre/)
+  })
+
+  it('renames, reorders, and clears a mix playlist', async () => {
+    const chart = await writer.chart.findFirst({
+      where: { year: 1972, genre: { slug: 'soul' } },
+      include: { entries: { take: 2, orderBy: { rank: 'asc' } } },
+    })
+    const songIds = chart?.entries.map((entry) => entry.songId) ?? []
+    expect(songIds).toHaveLength(2)
+
+    const made = await createMixPlaylist(writer, `Order ${Date.now()}`)
+    if ('playlist' in made) created.push(made.playlist.id)
+    expect('error' in made).toBe(false)
+    if (!('playlist' in made)) return
+
+    await executeTool(reader, 'add_to_playlist', {
+      playlist_id: made.playlist.id,
+      song_ids: songIds,
+    }, { lastSearch: null }, writer)
+
+    const renamed = await renameMixPlaylist(writer, made.playlist.id, `Renamed ${Date.now()}`)
+    expect('playlist' in renamed && renamed.playlist.name.startsWith('Renamed')).toBe(true)
+
+    const reordered = await reorderMixPlaylist(writer, made.playlist.id, [...songIds].reverse())
+    expect('playlist' in reordered).toBe(true)
+    if ('playlist' in reordered) {
+      expect(reordered.playlist.entries.map((entry) => entry.song.id)).toEqual([...songIds].reverse())
+    }
+
+    const mismatch = await reorderMixPlaylist(writer, made.playlist.id, [songIds[0]])
+    expect('error' in mismatch && mismatch.error).toMatch(/already on this playlist/)
+
+    const cleared = await clearMixPlaylist(writer, made.playlist.id)
+    expect('playlist' in cleared && cleared.playlist.entryCount).toBe(0)
   })
 })
 

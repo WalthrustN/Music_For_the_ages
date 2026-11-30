@@ -6,6 +6,7 @@ type Handlers = {
   onSearch: () => void
   onMic: () => void
   onHeatmap: () => void
+  onPlayPause?: () => void
   captureArrows: boolean
 }
 
@@ -43,6 +44,12 @@ export function useHotkeys(handlers: Handlers): void {
         latest.current.onHeatmap()
       } else if (event.key === 'm' || event.key === 'M') {
         latest.current.onMic()
+      } else if (event.key === ' ' || event.key === 'Spacebar') {
+        if (event.repeat) return
+        const tag = event.target instanceof HTMLElement ? event.target.tagName : ''
+        if (tag === 'BUTTON' || tag === 'A' || tag === 'SUMMARY') return
+        event.preventDefault()
+        latest.current.onPlayPause?.()
       }
     }
     window.addEventListener('keydown', onKey)

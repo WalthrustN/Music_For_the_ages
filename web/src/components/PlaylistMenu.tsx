@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useEffect, useId, useRef, useState } from 'react'
 import { api } from '../api'
 import { usePlaylists } from '../hooks/usePlaylists'
-import type { Genre, SearchHit } from '../types'
+import type { Genre, MixPlaylist, SearchHit } from '../types'
 
 export type PendingSong = { songId: number; title: string }
 
@@ -15,7 +15,9 @@ export function PlaylistMenu({
   pending,
   onPendingHandled,
   notice,
-  onPlay,
+  onPlayList,
+  onOpenScreen,
+  screenOpen,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -25,7 +27,9 @@ export function PlaylistMenu({
   pending: PendingSong | null
   onPendingHandled: () => void
   notice: string | null
-  onPlay: (song: { songId: number; title: string; artist: string; videoId: string | null }) => void
+  onPlayList: (playlist: MixPlaylist, entryIndex: number) => void
+  onOpenScreen: () => void
+  screenOpen: boolean
 }) {
   const panelId = useId()
   const sent = useRef<string | null>(null)
@@ -114,7 +118,7 @@ export function PlaylistMenu({
         aria-controls={panelId}
         onClick={() => onOpenChange(!open)}
         className={`max-w-36 truncate rounded-full border px-3 py-1.5 text-sm ${
-          open || active
+          open || active || screenOpen
             ? 'border-amber-100 bg-amber-100 text-neutral-950'
             : 'border-white/20 bg-black/50 text-ivory hover:bg-black/70'
         }`}
@@ -191,6 +195,34 @@ export function PlaylistMenu({
           {active?.note ? <p className="mt-2 truncate text-xs text-stone-400">{active.note}</p> : null}
 
           {active ? (
+            <div className="mt-2 flex gap-2">
+              <button
+                type="button"
+                disabled={!active.entries.some((entry) => entry.song.youtubeVideoId)}
+                onClick={() => onPlayList(active, 0)}
+                className="rounded-full bg-amber-100 px-3 py-1 text-sm text-neutral-950 disabled:opacity-40"
+              >
+                Play
+              </button>
+              <button
+                type="button"
+                onClick={onOpenScreen}
+                className="rounded-full border border-white/20 px-3 py-1 text-sm text-ivory"
+              >
+                Open
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={onOpenScreen}
+              className="mt-3 w-full rounded-full border border-white/20 px-3 py-1.5 text-sm text-ivory"
+            >
+              Open playlist
+            </button>
+          )}
+
+          {active ? (
             <>
               <label htmlFor="playlist-song" className="sr-only">Search the archive to add a song</label>
               <input
@@ -219,17 +251,13 @@ export function PlaylistMenu({
               ) : null}
               <ul className="mt-2 max-h-36 space-y-0.5 overflow-y-auto" aria-label={`${active.name} songs`}>
                 {active.entries.length === 0 ? <li className="text-xs text-stone-400">Nothing on this playlist yet.</li> : null}
-                {active.entries.map((entry) => (
+                {active.entries.map((entry, index) => (
                   <li key={entry.song.id} className="flex items-center gap-1">
                     <button
                       type="button"
-                      className="min-w-0 flex-1 truncate text-left text-sm text-ivory hover:text-gold"
-                      onClick={() => onPlay({
-                        songId: entry.song.id,
-                        title: entry.song.title,
-                        artist: entry.artist.name,
-                        videoId: entry.song.youtubeVideoId,
-                      })}
+                      className="min-w-0 flex-1 truncate text-left text-sm text-ivory hover:text-gold disabled:text-stone-500"
+                      disabled={!entry.song.youtubeVideoId}
+                      onClick={() => onPlayList(active, index)}
                     >
                       {entry.song.title}
                       <span className="text-stone-400"> · {entry.artist.name}</span>

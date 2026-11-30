@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useMemo, useRef, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { api } from './api'
 import { Assistant, type AssistantHandle } from './components/Assistant'
 import { ChartList } from './components/ChartList'
@@ -7,34 +7,32 @@ import { Player } from './components/Player'
 import { Drawer } from './components/Drawer'
 import { Heatmap } from './components/Heatmap'
 import { PlaylistMenu, type PendingSong } from './components/PlaylistMenu'
+import { PlaylistScreen } from './components/PlaylistScreen'
 import { SoulPage } from './components/SoulPage'
 import { TopBar } from './components/TopBar'
 import { VideoBackground } from './components/VideoBackground'
 import { YearNav } from './components/YearNav'
 import { useHotkeys } from './hooks/useHotkeys'
+import { usePlayback } from './hooks/usePlayback'
 import { usePlaylists } from './hooks/usePlaylists'
 import { useSettings } from './hooks/useSettings'
-import type { ChartSong, SearchHit, UiAction } from './types'
+import { queueFromEntries } from './playback'
+import type { ChartSong, MixPlaylist, SearchHit, UiAction } from './types'
 
-type NowPlaying = {
-  songId: number
-  title: string
-  artist: string
-  videoId: string
-}
+type ArchiveView = 'chart' | 'heatmap' | 'soul' | 'playlist'
 
-const YEAR_MIN = 1860
+const YEAR_MIN = 1490
 
 export function App() {
   const genresQuery = useQuery({ queryKey: ['genres'], queryFn: api.genres })
   const coverageQuery = useQuery({ queryKey: ['coverage'], queryFn: api.coverage })
   const [genre, setGenre] = useState('soul')
   const [year, setYear] = useState(1972)
-  const [view, setView] = useState<'chart' | 'heatmap' | 'soul'>('chart')
+  const [view, setView] = useState<ArchiveView>('chart')
   const [songId, setSongId] = useState<number | null>(null)
   const [artistId, setArtistId] = useState<number | null>(null)
   const [highlightRank, setHighlightRank] = useState<number | null>(null)
-  const [playing, setPlaying] = useState<NowPlaying | null>(null)
+  const playback = usePlayback()
   const { settings, update: updateSettings } = useSettings()
   const searchRef = useRef<HTMLInputElement>(null)
   const assistantRef = useRef<AssistantHandle>(null)
@@ -84,7 +82,7 @@ export function App() {
 
   function playEntry(entry: ChartSong) {
     if (!entry.song.youtubeVideoId) return
-    setPlaying({
+    playback.controls.playSingle({
       songId: entry.song.id,
       title: entry.song.title,
       artist: entry.artist.name,
@@ -94,10 +92,39 @@ export function App() {
 
   function playRecording(song: { songId: number; title: string; artist: string; videoId: string | null }) {
     if (!song.videoId) {
-      setPlaying((current) => (current?.songId === song.songId ? null : current))
+      if (playback.current?.songId === song.songId) playback.controls.close()
       return
     }
-    setPlaying({ songId: song.songId, title: song.title, artist: song.artist, videoId: song.videoId })
+    playback.controls.playSingle({
+      songId: song.songId,
+      title: song.title,
+      artist: song.artist,
+      videoId: song.videoId,
+    })
+  }
+
+  function playPlaylistAt(playlist: MixPlaylist, entryIndex: number) {
+    const queued = queueFromEntries(playlist.entries, entryIndex)
+    if (!queued) {
+      setPlaylistNotice('This playlist has no recordings to play.')
+      setPlaylistOpen(true)
+      return
+    }
+    playback.controls.playTracks({
+      playlistId: playlist.id,
+      playlistName: playlist.name,
+      tracks: queued.tracks,
+      index: queued.index,
+    })
+    setPlaylistId(playlist.id)
+    setPlaylistNotice(null)
+    setPlaylistOpen(false)
+    setView('playlist')
+  }
+
+  function openPlaylistScreen() {
+    setPlaylistOpen(false)
+    setView('playlist')
   }
 
   function addChartSong(entry: ChartSong) {
@@ -142,8 +169,9 @@ export function App() {
       setSongId(null)
     } else if (action.type === 'showPlaylist') {
       setPlaylistId(action.playlistId)
-      setPlaylistOpen(true)
+      setPlaylistOpen(false)
       setPlaylistNotice(null)
+      setView('playlist')
       void queryClient.invalidateQueries({ queryKey: ['playlists'] })
     } else if (action.type === 'playSong') {
       if (action.genre) setGenre(action.genre)
@@ -153,7 +181,7 @@ export function App() {
       setSongId(null)
       setArtistId(null)
       if (action.videoId) {
-        setPlaying({
+        playback.controls.playSingle({
           songId: action.songId,
           title: action.title,
           artist: action.artist,
@@ -174,13 +202,18 @@ export function App() {
     onSearch: () => searchRef.current?.focus(),
     onMic: () => assistantRef.current?.toggleMic(),
     onHeatmap: () => setView((current) => (current === 'heatmap' ? 'chart' : 'heatmap')),
-    captureArrows: view !== 'soul',
+    onPlayPause: () => playback.controls.toggle(),
+    captureArrows: view !== 'soul' && view !== 'playlist',
   })
+
+  useLayoutEffect(() => {
+    playback.controls.place(view === 'playlist' && playback.session ? 'full' : playback.session ? 'mini' : 'park')
+  }, [view, playback.session, playback.controls])
 
   return (
     <div className="relative h-dvh overflow-hidden text-ivory">
-      <a href={view === 'soul' ? '#soul-heading' : '#chart-heading'} className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-3 focus:rounded-full focus:bg-amber-100 focus:px-3 focus:py-2 focus:text-neutral-950">
-        {view === 'soul' ? 'Skip to soul' : 'Skip to chart'}
+      <a href={view === 'soul' ? '#soul-heading' : view === 'playlist' ? '#playlist-heading' : '#chart-heading'} className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-3 focus:rounded-full focus:bg-amber-100 focus:px-3 focus:py-2 focus:text-neutral-950">
+        {view === 'soul' ? 'Skip to soul' : view === 'playlist' ? 'Skip to playlist' : 'Skip to chart'}
       </a>
       <VideoBackground genre={genre} />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/75 via-black/45 to-black/80" />
@@ -211,7 +244,9 @@ export function App() {
                 pending={pendingSong}
                 onPendingHandled={() => setPendingSong(null)}
                 notice={playlistNotice}
-                onPlay={playRecording}
+                onPlayList={playPlaylistAt}
+                onOpenScreen={openPlaylistScreen}
+                screenOpen={view === 'playlist'}
               />
             )}
           />
@@ -235,6 +270,13 @@ export function App() {
           )
         ) : view === 'soul' ? (
           <SoulPage onOpenChart={openChartAt} />
+        ) : view === 'playlist' ? (
+          <PlaylistScreen
+            activeId={playlistId}
+            onActiveId={setPlaylistId}
+            playback={playback}
+            onBack={() => setView('chart')}
+          />
         ) : (
           <>
             <YearNav year={year} maxYear={maxYear} counts={counts} onYear={selectYear} />
@@ -258,9 +300,9 @@ export function App() {
           </>
         )}
         <p className="sr-only">
-          Keyboard shortcuts: left and right arrows change year, up and down arrows change genre, slash focuses search, m toggles the microphone, h toggles coverage.
+          Keyboard shortcuts: left and right arrows change year, up and down arrows change genre, slash focuses search, m toggles the microphone, h toggles coverage, space plays or pauses.
         </p>
-        {playing ? null : (
+        {playback.session ? null : (
           <p className="pointer-events-none absolute bottom-3 left-3 hidden text-[11px] tracking-wide text-stone-300 sm:block">
             ← → year · ↑ ↓ genre · / search · m mic · h coverage
           </p>
@@ -279,15 +321,17 @@ export function App() {
         }}
         onPlay={playRecording}
       />
-      {playing ? (
+      <div ref={playback.controls.bindHost} className="yt-shell pointer-events-none fixed top-0 left-0 z-30 h-0 w-0 overflow-hidden" />
+      {playback.session && view !== 'playlist' ? (
         <Player
-          title={playing.title}
-          artist={playing.artist}
-          videoId={playing.videoId}
+          playback={playback}
           side={settings.playerSide}
           collapsed={settings.playerCollapsed}
           onToggleCollapsed={() => updateSettings({ playerCollapsed: !settings.playerCollapsed })}
-          onClose={() => setPlaying(null)}
+          onOpen={() => {
+            if (playback.session?.playlistId) setPlaylistId(playback.session.playlistId)
+            setView('playlist')
+          }}
         />
       ) : null}
       <Assistant handleRef={assistantRef} onAction={applyAction} onPick={openHit} />

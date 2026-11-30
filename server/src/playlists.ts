@@ -142,6 +142,73 @@ export async function addSongsToPlaylist(
   }
 }
 
+export async function renameMixPlaylist(
+  db: PrismaClient,
+  playlistId: number,
+  name: string,
+): Promise<{ playlist: MixPlaylist } | Failure> {
+  const playlist = await db.playlist.findUnique({ where: { id: playlistId } })
+  if (!playlist || playlist.kind !== 'mix') return { status: 404, error: 'Playlist not found' }
+  await db.playlist.update({ where: { id: playlistId }, data: { name } })
+  const loaded = await loadMix(db, playlistId)
+  if (!loaded) return { status: 404, error: 'Playlist not found' }
+  return { playlist: loaded }
+}
+
+export async function clearMixPlaylist(
+  db: PrismaClient,
+  playlistId: number,
+): Promise<{ playlist: MixPlaylist } | Failure> {
+  const playlist = await db.playlist.findUnique({ where: { id: playlistId } })
+  if (!playlist || playlist.kind !== 'mix') return { status: 404, error: 'Playlist not found' }
+  await db.playlistEntry.deleteMany({ where: { playlistId } })
+  await db.playlist.update({ where: { id: playlistId }, data: { updatedAt: new Date() } })
+  const loaded = await loadMix(db, playlistId)
+  if (!loaded) return { status: 404, error: 'Playlist not found' }
+  return { playlist: loaded }
+}
+
+export async function reorderMixPlaylist(
+  db: PrismaClient,
+  playlistId: number,
+  songIds: number[],
+): Promise<{ playlist: MixPlaylist } | Failure> {
+  const playlist = await db.playlist.findUnique({
+    where: { id: playlistId },
+    include: { entries: { select: { songId: true } } },
+  })
+  if (!playlist || playlist.kind !== 'mix') return { status: 404, error: 'Playlist not found' }
+  const currentIds = playlist.entries.map((entry) => entry.songId)
+  const sameSongs = songIds.length === currentIds.length
+    && new Set(songIds).size === songIds.length
+    && songIds.every((id) => currentIds.includes(id))
+  if (!sameSongs) return { status: 400, error: 'Reorder the songs already on this playlist.' }
+
+  // Positions are unique and must stay positive. Park them above the current max so two rows never share a slot mid-update.
+  await db.$transaction(async (tx) => {
+    const entries = await tx.playlistEntry.findMany({ where: { playlistId }, orderBy: { id: 'asc' } })
+    const maxPosition = entries.reduce((max, entry) => Math.max(max, entry.position), 0)
+    const offset = maxPosition + entries.length
+    for (let index = 0; index < entries.length; index += 1) {
+      await tx.playlistEntry.update({
+        where: { id: entries[index].id },
+        data: { position: offset + index + 1 },
+      })
+    }
+    for (let index = 0; index < songIds.length; index += 1) {
+      await tx.playlistEntry.update({
+        where: { playlistId_songId: { playlistId, songId: songIds[index] } },
+        data: { position: index + 1 },
+      })
+    }
+    await tx.playlist.update({ where: { id: playlistId }, data: { updatedAt: new Date() } })
+  })
+
+  const loaded = await loadMix(db, playlistId)
+  if (!loaded) return { status: 404, error: 'Playlist not found' }
+  return { playlist: loaded }
+}
+
 export async function removeSongFromPlaylist(
   db: PrismaClient,
   playlistId: number,
