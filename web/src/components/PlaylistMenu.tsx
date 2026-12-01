@@ -18,6 +18,10 @@ export function PlaylistMenu({
   onPlayList,
   onOpenScreen,
   screenOpen,
+  onStop,
+  playbackActive,
+  onDeleted,
+  onRenamed,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -30,16 +34,28 @@ export function PlaylistMenu({
   onPlayList: (playlist: MixPlaylist, entryIndex: number) => void
   onOpenScreen: () => void
   screenOpen: boolean
+  onStop: () => void
+  playbackActive: boolean
+  onDeleted: (id: number) => void
+  onRenamed: (playlist: MixPlaylist) => void
 }) {
   const panelId = useId()
+  const fieldId = useId()
+  const listboxId = useId()
   const sent = useRef<string | null>(null)
-  const { query, create, add, remove, random, removeList } = usePlaylists()
-  const [name, setName] = useState('')
+  const { query, create, add, remove, random, removeList, rename, clear } = usePlaylists()
+  const [draft, setDraft] = useState('')
+  const [editing, setEditing] = useState(false)
+  const [renameDraft, setRenameDraft] = useState('')
+  const [renameEditing, setRenameEditing] = useState(false)
+  const renameHold = useRef<string | null>(null)
+  const [listOpen, setListOpen] = useState(false)
   const [picked, setPicked] = useState<string[]>([])
   const [count, setCount] = useState(12)
   const [songQuery, setSongQuery] = useState('')
   const [debounced, setDebounced] = useState('')
   const [confirming, setConfirming] = useState(false)
+  const [confirmClear, setConfirmClear] = useState(false)
   const playlists = query.data?.playlists ?? []
   const active = playlists.find((list) => list.id === activeId) ?? null
 
@@ -59,7 +75,36 @@ export function PlaylistMenu({
 
   useEffect(() => {
     setConfirming(false)
+    setConfirmClear(false)
+    setRenameEditing(false)
+    renameHold.current = null
   }, [activeId])
+
+  useEffect(() => {
+    if (renameEditing) return
+    const hold = renameHold.current
+    if (hold != null && hold !== active?.name) {
+      setRenameDraft(hold)
+      return
+    }
+    renameHold.current = null
+    setRenameDraft(active?.name ?? '')
+  }, [active?.id, active?.name, renameEditing])
+
+  useEffect(() => {
+    if (!open) {
+      setEditing(false)
+      setListOpen(false)
+      setConfirming(false)
+      setConfirmClear(false)
+    }
+  }, [open])
+
+  useEffect(() => {
+    if (editing) return
+    const list = playlists.find((item) => item.id === activeId)
+    setDraft(list?.name ?? '')
+  }, [activeId, playlists, editing])
 
   const pendingKey = pending && active ? `${active.id}:${pending.songId}` : null
   useEffect(() => {
@@ -94,12 +139,74 @@ export function PlaylistMenu({
     || (random.error as Error | null)?.message
     || (remove.error as Error | null)?.message
     || (removeList.error as Error | null)?.message
+    || (rename.error as Error | null)?.message
+    || (clear.error as Error | null)?.message
     || (query.error as Error | null)?.message
     || null
 
   function choose(id: number) {
     onActiveId(id)
     setSongQuery('')
+  }
+
+  function existingByName(text: string) {
+    const trimmed = text.trim()
+    if (!trimmed) return null
+    const matches = playlists.filter((list) => list.name === trimmed)
+    return matches.find((list) => list.id === activeId) ?? matches[0] ?? null
+  }
+
+  function pickList(list: MixPlaylist) {
+    setDraft(list.name)
+    setEditing(false)
+    setListOpen(false)
+    choose(list.id)
+  }
+
+  function openNamed() {
+    const trimmed = draft.trim()
+    if (!trimmed || create.isPending) return
+    const existing = existingByName(trimmed)
+    if (existing) {
+      setDraft(existing.name)
+      setEditing(false)
+      setListOpen(false)
+      onActiveId(existing.id)
+      onOpenScreen()
+      return
+    }
+    create.mutate(trimmed, {
+      onSuccess: (result) => {
+        setDraft(result.playlist.name)
+        setEditing(false)
+        setListOpen(false)
+        onActiveId(result.playlist.id)
+        onOpenScreen()
+      },
+    })
+  }
+
+  const suggestionQuery = editing ? draft.trim().toLowerCase() : ''
+  const suggestions = playlists.filter((list) => (
+    suggestionQuery.length === 0 || list.name.toLowerCase().includes(suggestionQuery)
+  ))
+
+  function submitRename(event: { preventDefault: () => void }) {
+    event.preventDefault()
+    if (!active || rename.isPending) return
+    const next = renameDraft.trim()
+    if (!next || next === active.name) return
+    rename.mutate(
+      { id: active.id, name: next },
+      {
+        onSuccess: (result) => {
+          renameHold.current = result.playlist.name
+          setRenameDraft(result.playlist.name)
+          setRenameEditing(false)
+          onRenamed(result.playlist)
+        },
+      },
+    )
   }
 
   function addHit(hit: SearchHit) {
@@ -128,66 +235,79 @@ export function PlaylistMenu({
       {open ? (
         <div
           id={panelId}
-          className="scroll-thin absolute left-0 top-12 z-40 max-h-[min(32rem,calc(100dvh-6rem))] w-[min(20rem,calc(100vw-1.5rem))] overflow-y-auto rounded-2xl border border-white/15 bg-neutral-950/95 p-3 shadow-2xl"
+          className="scroll-thin absolute left-0 top-12 z-40 max-h-[min(32rem,calc(100dvh-6rem))] w-[min(22rem,calc(100vw-1.5rem))] overflow-y-auto rounded-2xl border border-white/15 bg-neutral-950/95 p-3 shadow-2xl"
         >
           <form
-            className="flex gap-2"
+            className="flex items-start gap-2"
             onSubmit={(event) => {
               event.preventDefault()
-              const next = name.trim()
-              if (!next || create.isPending) return
-              create.mutate(next, {
-                onSuccess: (result) => {
-                  setName('')
-                  onActiveId(result.playlist.id)
-                },
-              })
+              openNamed()
             }}
           >
-            <label htmlFor="playlist-name" className="sr-only">New playlist</label>
-            <input
-              id="playlist-name"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              placeholder="New playlist"
-              className="min-w-0 flex-1 rounded-full border border-white/20 bg-black/40 px-3 py-1.5 text-sm text-ivory"
-            />
-            <button type="submit" className="rounded-full bg-amber-100 px-3 py-1.5 text-sm text-neutral-950">New</button>
-          </form>
-
-          {playlists.length > 0 ? (
-            <div className="mt-3 flex items-center gap-2">
-              <label htmlFor="playlist-pick" className="sr-only">Choose a playlist</label>
-              <select
-                id="playlist-pick"
-                value={active?.id ?? ''}
-                onChange={(event) => choose(Number(event.target.value))}
-                className="min-w-0 flex-1 rounded-xl border border-white/20 bg-black/40 px-2 py-1.5 text-sm text-ivory"
-              >
-                <option value="" disabled>Choose a playlist</option>
-                {playlists.map((list) => (
-                  <option key={list.id} value={list.id}>{list.name} ({list.entryCount})</option>
-                ))}
-              </select>
-              {active ? (
-                <button
-                  type="button"
-                  className="shrink-0 text-xs text-stone-300 underline decoration-white/30"
-                  onClick={() => {
-                    if (!confirming) {
-                      setConfirming(true)
-                      return
-                    }
-                    removeList.mutate(active.id, { onSuccess: () => onActiveId(null) })
-                  }}
+            <div className="min-w-0 flex-1">
+              <label htmlFor={fieldId} className="sr-only">Choose or name a playlist</label>
+              <input
+                id={fieldId}
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded={listOpen && playlists.length > 0}
+                aria-controls={listboxId}
+                value={draft}
+                placeholder="Choose or name a playlist"
+                autoComplete="off"
+                onChange={(event) => {
+                  setDraft(event.target.value)
+                  setEditing(true)
+                  setListOpen(true)
+                }}
+                onFocus={() => setListOpen(true)}
+                onClick={() => setListOpen(true)}
+                onBlur={() => setListOpen(false)}
+                onKeyDown={(event) => {
+                  if (event.key !== 'Enter') return
+                  event.preventDefault()
+                  openNamed()
+                }}
+                className="w-full rounded-xl border border-white/20 bg-black/40 px-3 py-1.5 text-sm text-ivory placeholder:text-stone-400"
+              />
+              {listOpen && playlists.length > 0 ? (
+                <ul
+                  id={listboxId}
+                  role="listbox"
+                  aria-label="Saved playlists"
+                  className="mt-1 max-h-36 overflow-y-auto rounded-xl border border-white/15 bg-black/40 p-1"
                 >
-                  {confirming ? 'Confirm' : 'Delete'}
-                </button>
+                  {suggestions.length === 0 ? (
+                    <li className="px-2 py-1.5 text-xs text-stone-400">No saved playlist with that name. Open creates it.</li>
+                  ) : suggestions.map((list) => (
+                    <li key={list.id} role="option" aria-selected={list.id === activeId}>
+                      <button
+                        type="button"
+                        className={`block w-full truncate rounded-lg px-2 py-1.5 text-left text-sm hover:bg-white/10 ${
+                          list.id === activeId ? 'bg-white/10 text-ivory' : 'text-ivory'
+                        }`}
+                        onMouseDown={(event) => event.preventDefault()}
+                        onClick={() => pickList(list)}
+                      >
+                        {list.name} <span className="text-stone-400">({list.entryCount})</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
               ) : null}
             </div>
-          ) : (
-            <p className="mt-3 text-xs text-stone-400">Save a playlist, then add songs from the chart or the archive.</p>
-          )}
+            <button
+              type="submit"
+              disabled={!draft.trim() || create.isPending}
+              className="shrink-0 whitespace-nowrap rounded-full border border-white/20 px-3 py-1.5 text-sm text-ivory disabled:opacity-40"
+            >
+              {create.isPending ? 'Opening…' : 'Open playlist'}
+            </button>
+          </form>
+
+          {playlists.length === 0 ? (
+            <p className="mt-3 text-xs text-stone-400">Name a playlist and open it, or add songs from the chart.</p>
+          ) : null}
 
           {pending && !active ? (
             <p className="mt-2 text-xs text-gold">“{pending.title}” is waiting for a playlist.</p>
@@ -195,32 +315,86 @@ export function PlaylistMenu({
           {active?.note ? <p className="mt-2 truncate text-xs text-stone-400">{active.note}</p> : null}
 
           {active ? (
-            <div className="mt-2 flex gap-2">
+            <div className="mt-2 flex flex-wrap gap-2">
               <button
                 type="button"
                 disabled={!active.entries.some((entry) => entry.song.youtubeVideoId)}
                 onClick={() => onPlayList(active, 0)}
                 className="rounded-full bg-amber-100 px-3 py-1 text-sm text-neutral-950 disabled:opacity-40"
               >
-                Play
+                Play from the start
+              </button>
+              {playbackActive ? (
+                <button
+                  type="button"
+                  onClick={onStop}
+                  className="rounded-full border border-white/20 px-3 py-1 text-sm text-ivory"
+                >
+                  Stop
+                </button>
+              ) : null}
+              <button
+                type="button"
+                disabled={active.entries.length === 0 || clear.isPending}
+                onClick={() => {
+                  if (!confirmClear) {
+                    setConfirmClear(true)
+                    setConfirming(false)
+                    return
+                  }
+                  clear.mutate(active.id, { onSuccess: () => setConfirmClear(false) })
+                }}
+                className="rounded-full border border-white/20 px-3 py-1 text-sm text-ivory disabled:opacity-40"
+              >
+                {confirmClear ? 'Confirm clear' : 'Clear'}
               </button>
               <button
                 type="button"
-                onClick={onOpenScreen}
+                onClick={() => {
+                  if (!confirming) {
+                    setConfirming(true)
+                    setConfirmClear(false)
+                    return
+                  }
+                  const id = active.id
+                  removeList.mutate(id, {
+                    onSuccess: () => {
+                      setEditing(false)
+                      setConfirming(false)
+                      onDeleted(id)
+                      onActiveId(null)
+                    },
+                  })
+                }}
                 className="rounded-full border border-white/20 px-3 py-1 text-sm text-ivory"
               >
-                Open
+                {confirming ? 'Confirm delete' : 'Delete'}
               </button>
             </div>
-          ) : (
-            <button
-              type="button"
-              onClick={onOpenScreen}
-              className="mt-3 w-full rounded-full border border-white/20 px-3 py-1.5 text-sm text-ivory"
-            >
-              Open playlist
-            </button>
-          )}
+          ) : null}
+
+          {active ? (
+            <form className="mt-2 flex gap-2 border-t border-white/10 pt-2" onSubmit={submitRename}>
+              <label htmlFor="playlist-rename" className="sr-only">Rename playlist</label>
+              <input
+                id="playlist-rename"
+                value={renameDraft}
+                maxLength={120}
+                onChange={(event) => {
+                  setRenameDraft(event.target.value)
+                  setRenameEditing(true)
+                }}
+                className="min-w-0 flex-1 rounded-full border border-white/20 bg-black/40 px-3 py-1.5 text-sm text-ivory"
+              />
+              <button
+                type="submit"
+                disabled={!renameDraft.trim() || renameDraft.trim() === active.name || rename.isPending}
+                className="rounded-full border border-white/20 px-3 py-1.5 text-sm text-ivory disabled:opacity-40"
+              >
+                Rename
+              </button>
+            </form>
+          ) : null}
 
           {active ? (
             <>
@@ -315,10 +489,10 @@ export function PlaylistMenu({
                 onClick={() => {
                   const nextCount = Math.min(40, Math.max(1, count || 12))
                   random.mutate(
-                    { name: name.trim() || undefined, genres: picked, count: nextCount },
+                    { name: editing && draft.trim() ? draft.trim() : undefined, genres: picked, count: nextCount },
                     {
                       onSuccess: (result) => {
-                        setName('')
+                        setEditing(false)
                         onActiveId(result.playlist.id)
                       },
                     },

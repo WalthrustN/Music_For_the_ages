@@ -201,7 +201,9 @@ export function usePlayback(): Playback {
       host.style.width = '0px'
       host.style.height = '0px'
       host.style.opacity = '0'
+      host.style.visibility = 'hidden'
       host.style.pointerEvents = 'none'
+      host.inert = true
       host.setAttribute('aria-hidden', 'true')
       return
     }
@@ -214,17 +216,22 @@ export function usePlayback(): Playback {
     const width = Math.max(0, right - left)
     const height = Math.max(0, bottom - top)
     const hidden = width < 2 || height < 2
+    // Parked keeps the frame mounted at its real size so a display change does not reload the song.
+    const parked = target.dataset.playerParked === 'true'
+    const concealed = hidden || parked
     host.style.position = 'fixed'
     host.style.left = `${left}px`
     host.style.top = `${top}px`
     host.style.width = `${width}px`
     host.style.height = `${height}px`
-    host.style.opacity = hidden ? '0' : '1'
-    host.style.pointerEvents = hidden ? 'none' : 'auto'
+    host.style.opacity = concealed ? '0' : '1'
+    host.style.visibility = parked ? 'hidden' : 'visible'
+    host.style.pointerEvents = concealed ? 'none' : 'auto'
     host.style.zIndex = '30'
     host.style.overflow = 'hidden'
     host.style.borderRadius = target.dataset.playerRadius === 'top' ? '1rem 1rem 0 0' : '1rem'
-    host.setAttribute('aria-hidden', hidden ? 'true' : 'false')
+    host.inert = concealed
+    host.setAttribute('aria-hidden', concealed ? 'true' : 'false')
   }
 
   const controls = useMemo<PlaybackControls>(() => ({

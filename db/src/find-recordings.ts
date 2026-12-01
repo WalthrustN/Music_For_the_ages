@@ -16,9 +16,12 @@ type Recording = {
 
 const STOP = new Set(['the', 'and', 'with', 'from', 'that', 'this', 'your', 'you', 'for', 'love'])
 
+function fold(value: string): string {
+  return value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+}
+
 function tokens(value: string): string[] {
-  return value
-    .toLowerCase()
+  return fold(value)
     .replace(/[^a-z0-9\s]/g, ' ')
     .split(/\s+/)
     .filter((token) => token.length > 2 && !STOP.has(token))
@@ -33,7 +36,7 @@ function songs(): { title: string; artist: string }[] {
     seen.add(key)
     rows.push({ title, artist })
   }
-  for (const folder of ['soul', 'blues', 'jazz', 'gospel', 'rnb', 'classical', 'ragtime']) {
+  for (const folder of ['soul', 'blues', 'jazz', 'gospel', 'rnb', 'classical', 'ragtime', 'brazilian']) {
     const dir = join(root, 'data', folder)
     for (const name of readdirSync(dir)) {
       if (!name.endsWith('.csv')) continue
@@ -81,7 +84,7 @@ async function embedTitle(id: string): Promise<{ title: string; author: string }
 }
 
 function score(song: { title: string; artist: string }, video: { title: string; author: string }): number {
-  const haystack = `${video.title} ${video.author}`.toLowerCase()
+  const haystack = fold(`${video.title} ${video.author}`)
   const titleTokens = tokens(song.title)
   const artistTokens = tokens(song.artist)
   const titleHits = titleTokens.filter((token) => haystack.includes(token)).length
