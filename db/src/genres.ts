@@ -14,6 +14,7 @@ export const GENRES = [
   { slug: 'classical', name: 'Classical', sortOrder: 120 },
   { slug: 'country', name: 'Country', sortOrder: 130 },
   { slug: 'latin', name: 'Latin', sortOrder: 140 },
+  { slug: 'brazilian', name: 'Brazilian', sortOrder: 150 },
 ] as const
 
 export type GenreSlug = (typeof GENRES)[number]['slug']

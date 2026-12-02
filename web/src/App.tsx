@@ -16,7 +16,7 @@ import { useHotkeys } from './hooks/useHotkeys'
 import { usePlayback } from './hooks/usePlayback'
 import { usePlaylists } from './hooks/usePlaylists'
 import { useSettings } from './hooks/useSettings'
-import { queueFromEntries } from './playback'
+import { queueFromEntries, toQueue } from './playback'
 import type { ChartSong, MixPlaylist, SearchHit, UiAction } from './types'
 
 type ArchiveView = 'chart' | 'heatmap' | 'soul' | 'playlist'
@@ -217,7 +217,8 @@ export function App() {
       </a>
       <VideoBackground genre={genre} />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/75 via-black/45 to-black/80" />
-      <div className="relative z-10 flex h-full flex-col gap-3">
+      <div className={`relative flex h-full min-h-0 flex-col ${view === 'playlist' ? 'gap-2' : 'gap-3'}`}>
+        <div className="relative z-40 shrink-0">
         {genresQuery.isError ? (
           <p className="m-4 rounded-2xl bg-neutral-950/80 p-4" role="alert">
             {(genresQuery.error as Error).message}
@@ -234,6 +235,7 @@ export function App() {
             onPick={openHit}
             settings={settings}
             onSettings={updateSettings}
+            onBack={() => setView('chart')}
             playlist={(
               <PlaylistMenu
                 open={playlistOpen}
@@ -247,10 +249,20 @@ export function App() {
                 onPlayList={playPlaylistAt}
                 onOpenScreen={openPlaylistScreen}
                 screenOpen={view === 'playlist'}
+                onStop={() => playback.controls.close()}
+                playbackActive={playback.session != null}
+                onDeleted={(id) => {
+                  if (playback.session?.playlistId === id) playback.controls.close()
+                }}
+                onRenamed={(playlist) => {
+                  playback.controls.syncPlaylist(playlist.id, playlist.name, toQueue(playlist.entries))
+                }}
               />
             )}
           />
         )}
+        </div>
+        <div className="relative z-10 flex min-h-0 flex-1 flex-col gap-3">
         {view === 'heatmap' ? (
           coverageQuery.isError ? (
             <p className="px-5" role="alert">{(coverageQuery.error as Error).message}</p>
@@ -302,11 +314,12 @@ export function App() {
         <p className="sr-only">
           Keyboard shortcuts: left and right arrows change year, up and down arrows change genre, slash focuses search, m toggles the microphone, h toggles coverage, space plays or pauses.
         </p>
-        {playback.session ? null : (
+        {playback.session || view === 'playlist' ? null : (
           <p className="pointer-events-none absolute bottom-3 left-3 hidden text-[11px] tracking-wide text-stone-300 sm:block">
             ← → year · ↑ ↓ genre · / search · m mic · h coverage
           </p>
         )}
+        </div>
       </div>
       <Drawer
         songId={songId}

@@ -40,7 +40,7 @@ describe('read API', () => {
     const response = await get('/api/coverage')
     expect(response.status).toBe(200)
     const rows = response.body.coverage as { genreSlug: string; year: number; entryCount: number; isOfficial: boolean | null }[]
-    const jazz = rows.find((row) => row.genreSlug === 'jazz' && row.year === 1991)
+    const jazz = rows.find((row) => row.genreSlug === 'jazz' && row.year === 1972)
     const soul = rows.find((row) => row.genreSlug === 'soul' && row.year === 1972)
     expect(jazz).toMatchObject({ entryCount: 0, isOfficial: null })
     expect(soul).toMatchObject({ entryCount: 10, isOfficial: true })
@@ -63,18 +63,18 @@ describe('read API', () => {
   })
 
   it('returns an empty chart for a year with no list', async () => {
-    const response = await get('/api/charts/jazz/1991')
+    const response = await get('/api/charts/jazz/1972')
     expect(response.status).toBe(200)
     expect(response.body).toMatchObject({ charts: [], songs: [] })
   })
 
-  it('rejects a search limit above 50 and finds a mock title', async () => {
-    const tooMany = await get('/api/search?q=mock&limit=51')
+  it('rejects a search limit above 50 and finds a charted title', async () => {
+    const tooMany = await get('/api/search?q=stay&limit=51')
     expect(tooMany.status).toBe(400)
-    const found = await get('/api/search?q=Mock%20Song%2012&limit=5')
+    const found = await get("/api/search?q=Let%27s%20Stay%20Together&limit=5")
     expect(found.status).toBe(200)
     expect(found.body.results.length).toBeGreaterThan(0)
-    expect(found.body.results[0].title).toBe('Mock Song 12')
+    expect(found.body.results[0].title).toBe("Let's Stay Together")
   })
 
   it('returns song and artist history', async () => {
@@ -86,7 +86,7 @@ describe('read API', () => {
     expect(song.body.appearances.length).toBeGreaterThan(0)
     const artist = await get(`/api/artists/${artistId}/history`)
     expect(artist.status).toBe(200)
-    expect(artist.body.artist.name).toMatch(/Mock Artist/)
+    expect(artist.body.artist.name).toBe('Son House')
   })
 
   it('answers 501 when whisper is not configured', async () => {
@@ -116,7 +116,7 @@ describe('read-only tools', () => {
   })
 
   it('reports the missing jazz year instead of inventing entries', async () => {
-    const result = await executeTool(reader, 'get_chart', { genre: 'jazz', year: 1991 }, { lastSearch: null })
+    const result = await executeTool(reader, 'get_chart', { genre: 'jazz', year: 1972 }, { lastSearch: null })
     expect(result).toMatchObject({ charts: [], songs: [] })
   })
 })

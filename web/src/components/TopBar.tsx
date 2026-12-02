@@ -25,6 +25,7 @@ export function TopBar({
   onPick,
   settings,
   onSettings,
+  onBack,
   playlist,
 }: {
   genres: Genre[]
@@ -37,6 +38,7 @@ export function TopBar({
   onPick: (hit: SearchHit) => void
   settings: ArchiveSettings
   onSettings: (patch: Partial<ArchiveSettings>) => void
+  onBack: () => void
   playlist: ReactNode
 }) {
   const listId = useId()
@@ -59,29 +61,41 @@ export function TopBar({
   const results = search.data?.results ?? []
 
   return (
-    <header className="flex flex-col gap-3 px-3 pt-3 sm:px-5">
+    <header className={`px-3 sm:px-5 ${view === 'playlist' ? 'py-2' : 'flex flex-col gap-3 pt-3'}`}>
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="font-serif text-2xl tracking-tight text-ivory sm:text-3xl">Music for the Ages</h1>
-        <button
-          type="button"
-          aria-pressed={view === 'heatmap'}
-          onClick={onToggleHeatmap}
-          className="rounded-full border border-white/20 bg-black/50 px-3 py-1.5 text-sm text-ivory hover:bg-black/70"
-        >
-          Coverage
-        </button>
-        <button
-          type="button"
-          aria-current={view === 'soul' ? 'page' : undefined}
-          onClick={onOpenSoul}
-          className={`rounded-full border px-3 py-1.5 text-sm ${
-            view === 'soul'
-              ? 'border-amber-100 bg-amber-100 text-neutral-950'
-              : 'border-white/20 bg-black/50 text-ivory hover:bg-black/70'
-          }`}
-        >
-          About soul
-        </button>
+        {view === 'playlist' ? (
+          <button
+            type="button"
+            onClick={onBack}
+            className="shrink-0 rounded-full border border-white/20 bg-black/50 px-3 py-1.5 text-sm text-ivory hover:bg-black/70"
+          >
+            Back to the chart
+          </button>
+        ) : (
+          <>
+            <h1 className="font-serif text-2xl tracking-tight text-ivory sm:text-3xl">Music for the Ages</h1>
+            <button
+              type="button"
+              aria-pressed={view === 'heatmap'}
+              onClick={onToggleHeatmap}
+              className="rounded-full border border-white/20 bg-black/50 px-3 py-1.5 text-sm text-ivory hover:bg-black/70"
+            >
+              Coverage
+            </button>
+            <button
+              type="button"
+              aria-current={view === 'soul' ? 'page' : undefined}
+              onClick={onOpenSoul}
+              className={`rounded-full border px-3 py-1.5 text-sm ${
+                view === 'soul'
+                  ? 'border-amber-100 bg-amber-100 text-neutral-950'
+                  : 'border-white/20 bg-black/50 text-ivory hover:bg-black/70'
+              }`}
+            >
+              About soul
+            </button>
+          </>
+        )}
         <div className="ml-auto flex w-full min-w-0 items-center gap-2 sm:w-auto">
         {playlist}
         <form
@@ -160,6 +174,7 @@ export function TopBar({
         </div>
         </div>
       </div>
+      {view === 'playlist' ? null : (
       <div className="scroll-thin flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Genres">
         {genres.map((item) => {
           const selected = item.slug === genre
@@ -179,6 +194,7 @@ export function TopBar({
           )
         })}
       </div>
+      )}
     </header>
   )
 }
