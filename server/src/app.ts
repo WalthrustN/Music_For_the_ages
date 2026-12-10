@@ -2,6 +2,7 @@ import multipart from '@fastify/multipart'
 import type { PrismaClient } from '@prisma/client'
 import Fastify, { type FastifyReply } from 'fastify'
 import { z, type ZodType } from 'zod'
+import { OFFLINE_ANSWER, parseCommand, runCommand } from './llm/commands.js'
 import { runAssistant } from './llm/loop.js'
 import { systemPrompt } from './llm/prompt.js'
 import { answerForPlayback, executeTool, messageAsksToPlay, playQuery, TOOL_DEFINITIONS, type ToolContext } from './llm/tools.js'
@@ -21,8 +22,10 @@ import { parseYouTubeVideoId } from './youtube.js'
 import {
   getArtistHistory,
   getChart,
+  getGenreGuide,
   getSongDetail,
   listCoverage,
+  listGenreGuide,
   listGenres,
   searchSongs,
 } from './queries.js'
@@ -70,6 +73,16 @@ export async function buildApp(deps: AppDeps) {
   })
 
   app.get('/api/genres', async () => ({ genres: await listGenres(deps.db) }))
+
+  app.get('/api/genres/guide', async () => ({ genres: await listGenreGuide(deps.db) }))
+
+  app.get('/api/genres/:slug/guide', async (request, reply) => {
+    const params = parseOr400(z.object({ slug: z.string().trim().min(1) }), request.params, reply)
+    if (!params) return
+    const guide = await getGenreGuide(deps.db, params.slug)
+    if (!guide) return reply.code(404).send({ error: `Unknown genre "${params.slug}"` })
+    return guide
+  })
 
   app.get('/api/coverage', async () => ({ coverage: await listCoverage(deps.db) }))
 
@@ -263,9 +276,6 @@ export async function buildApp(deps: AppDeps) {
   })
 
   app.post('/api/assistant', async (request, reply) => {
-    if (!deps.llm) {
-      return reply.code(503).send({ error: 'The assistant is not configured. Set LLM_PROVIDER and start Ollama, or add an API key.' })
-    }
     const body = parseOr400(
       z.object({
         message: z.string().trim().min(1).max(4000),
@@ -280,6 +290,10 @@ export async function buildApp(deps: AppDeps) {
     if (!body) return
     const genres = await listGenres(deps.db)
     const ctx: ToolContext = { lastSearch: null }
+    // Clear commands run locally so playlist, search, and catalog questions work
+    // with or without a model. Anything else goes to the model when one is configured.
+    const command = parseCommand(body.message, genres)
+    if (command) return runCommand(deps.db, command, ctx, deps.writer ?? null)
     const query = playQuery(body.message)
     if (query) {
       const results = await searchSongs(deps.db, { text: query, limit: 5 })
@@ -289,8 +303,21 @@ export async function buildApp(deps: AppDeps) {
         if (ctx.action?.type === 'playSong') {
           return { answer: answerForPlayback('', ctx.action, true), action: ctx.action }
         }
+      } else {
+        const played = await executeTool(deps.db, 'play_playlist', { name: query, start: true }, ctx, deps.writer ?? null) as {
+          started?: boolean
+          choices?: string[]
+          playlist?: { name: string }
+        }
+        if (played.started && ctx.action) {
+          return { answer: `Playing playlist ${played.playlist?.name ?? query}.`, action: ctx.action }
+        }
+        if (played.choices?.length) {
+          return { answer: `Which playlist did you mean: ${played.choices.join(', ')}?` }
+        }
       }
     }
+    if (!deps.llm) return { answer: OFFLINE_ANSWER }
     try {
       const result = await runAssistant({
         client: deps.llm,
@@ -320,7 +347,7 @@ export async function buildApp(deps: AppDeps) {
       ].join(' ')
       if (/ECONNREFUSED|ENOTFOUND|EAI_AGAIN|fetch failed/i.test(detail)) {
         return reply.code(503).send({
-          error: 'The archivist cannot reach Ollama. Start Ollama, then try again.',
+          error: 'The archivist cannot reach its model. Playlist, search, and catalog commands still work.',
         })
       }
       throw error

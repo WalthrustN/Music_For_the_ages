@@ -22,6 +22,7 @@ export function PlaylistMenu({
   playbackActive,
   onDeleted,
   onRenamed,
+  onStatus,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -38,6 +39,7 @@ export function PlaylistMenu({
   playbackActive: boolean
   onDeleted: (id: number) => void
   onRenamed: (playlist: MixPlaylist) => void
+  onStatus: (message: string) => void
 }) {
   const panelId = useId()
   const fieldId = useId()
@@ -114,11 +116,16 @@ export function PlaylistMenu({
     }
     if (sent.current === pendingKey) return
     sent.current = pendingKey
+    const title = pending.title
+    const playlistName = active.name
     add.mutate(
       { id: active.id, songIds: [pending.songId] },
-      { onSettled: () => onPendingHandled() },
+      {
+        onSuccess: () => onStatus(`Added “${title}” to ${playlistName}.`),
+        onSettled: () => onPendingHandled(),
+      },
     )
-  }, [pendingKey, pending, active, add, onPendingHandled])
+  }, [pendingKey, pending, active, add, onPendingHandled, onStatus])
 
   const search = useQuery({
     queryKey: ['playlist-search', debounced],

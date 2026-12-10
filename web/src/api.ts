@@ -4,6 +4,8 @@ import type {
   ChatTurn,
   CoverageCell,
   Genre,
+  GenreGuide,
+  GuideIndexEntry,
   MixPlaylist,
   SearchHit,
   SongDetail,
@@ -19,6 +21,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const api = {
   genres: () => request<{ genres: Genre[] }>('/api/genres'),
+  genreGuide: () => request<{ genres: GuideIndexEntry[] }>('/api/genres/guide'),
+  genrePage: (slug: string) => request<GenreGuide>(`/api/genres/${encodeURIComponent(slug)}/guide`),
   coverage: () => request<{ coverage: CoverageCell[] }>('/api/coverage'),
   chart: (genre: string, year: number) => request<ChartPayload>(`/api/charts/${encodeURIComponent(genre)}/${year}`),
   search: (params: { q?: string; limit?: number }) => {

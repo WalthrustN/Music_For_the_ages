@@ -278,6 +278,38 @@ export async function createRandomPlaylist(
   return { playlist: mix, songs: toSongs(mix) }
 }
 
+export async function getMixPlaylist(db: PrismaClient, id: number): Promise<MixPlaylist | null> {
+  return loadMix(db, id)
+}
+
+export async function matchMixPlaylists(
+  db: PrismaClient,
+  name: string,
+): Promise<
+  | { match: 'one'; id: number; name: string }
+  | { match: 'none' }
+  | { match: 'many'; names: string[] }
+> {
+  const trimmed = name.trim()
+  if (!trimmed) return { match: 'none' }
+  const exact = await db.playlist.findMany({
+    where: { kind: 'mix', name: { equals: trimmed, mode: 'insensitive' } },
+    orderBy: { updatedAt: 'desc' },
+    select: { id: true, name: true },
+  })
+  if (exact.length === 1) return { match: 'one', id: exact[0].id, name: exact[0].name }
+  if (exact.length > 1) return { match: 'many', names: exact.map((playlist) => playlist.name) }
+  const partial = await db.playlist.findMany({
+    where: { kind: 'mix', name: { contains: trimmed, mode: 'insensitive' } },
+    orderBy: { updatedAt: 'desc' },
+    take: 6,
+    select: { id: true, name: true },
+  })
+  if (partial.length === 1) return { match: 'one', id: partial[0].id, name: partial[0].name }
+  if (partial.length > 1) return { match: 'many', names: partial.map((playlist) => playlist.name) }
+  return { match: 'none' }
+}
+
 export async function findMixPlaylist(
   db: PrismaClient,
   input: { playlistId?: number; name?: string },

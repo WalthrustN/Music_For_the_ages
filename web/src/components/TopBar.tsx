@@ -17,11 +17,13 @@ import type { Genre, SearchHit } from '../types'
 export function TopBar({
   genres,
   genre,
+  guideSlug,
   view,
   searchRef,
   onGenre,
   onToggleHeatmap,
-  onOpenSoul,
+  onOpenAbout,
+  onOpenGenres,
   onPick,
   settings,
   onSettings,
@@ -30,11 +32,13 @@ export function TopBar({
 }: {
   genres: Genre[]
   genre: string
-  view: 'chart' | 'heatmap' | 'soul' | 'playlist'
+  guideSlug: string | null
+  view: 'chart' | 'heatmap' | 'guide' | 'playlist'
   searchRef: RefObject<HTMLInputElement | null>
   onGenre: (slug: string) => void
   onToggleHeatmap: () => void
-  onOpenSoul: () => void
+  onOpenAbout: () => void
+  onOpenGenres: () => void
   onPick: (hit: SearchHit) => void
   settings: ArchiveSettings
   onSettings: (patch: Partial<ArchiveSettings>) => void
@@ -84,15 +88,28 @@ export function TopBar({
             </button>
             <button
               type="button"
-              aria-current={view === 'soul' ? 'page' : undefined}
-              onClick={onOpenSoul}
+              aria-current={view === 'guide' && guideSlug === null ? 'page' : undefined}
+              onClick={onOpenGenres}
               className={`rounded-full border px-3 py-1.5 text-sm ${
-                view === 'soul'
+                view === 'guide' && guideSlug === null
                   ? 'border-amber-100 bg-amber-100 text-neutral-950'
                   : 'border-white/20 bg-black/50 text-ivory hover:bg-black/70'
               }`}
             >
-              About soul
+              Genres
+            </button>
+            <button
+              type="button"
+              aria-current={view === 'guide' && guideSlug === genre ? 'page' : undefined}
+              aria-label={`About ${genres.find((item) => item.slug === genre)?.name ?? 'this genre'}`}
+              onClick={onOpenAbout}
+              className={`rounded-full border px-3 py-1.5 text-sm ${
+                view === 'guide' && guideSlug === genre
+                  ? 'border-amber-100 bg-amber-100 text-neutral-950'
+                  : 'border-white/20 bg-black/50 text-ivory hover:bg-black/70'
+              }`}
+            >
+              About
             </button>
           </>
         )}

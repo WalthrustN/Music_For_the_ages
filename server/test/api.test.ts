@@ -2,6 +2,7 @@ import { PrismaClient } from '@prisma/client'
 import type { AddressInfo } from 'node:net'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { buildApp } from '../src/app.js'
+import { parseCommand, runCommand } from '../src/llm/commands.js'
 import { executeTool, type ToolContext } from '../src/llm/tools.js'
 import { clearMixPlaylist, createMixPlaylist, renameMixPlaylist, reorderMixPlaylist } from '../src/playlists.js'
 
@@ -34,6 +35,72 @@ describe('read API', () => {
     expect(response.status).toBe(200)
     expect(response.body.genres.map((genre: { slug: string }) => genre.slug)).toContain('rap-hip-hop')
     expect(response.body.genres.map((genre: { slug: string }) => genre.slug)).toContain('rnb')
+  })
+
+  it('keeps guide families off the chart strip and serves the soul timeline', async () => {
+    const strip = await get('/api/genres')
+    expect(strip.status).toBe(200)
+    expect(strip.body.genres.map((genre: { slug: string }) => genre.slug)).toEqual([
+      'soul',
+      'blues',
+      'ragtime',
+      'jazz',
+      'rap-hip-hop',
+      'rnb',
+      'reggae-dancehall',
+      'kompa',
+      'japanese',
+      'british-soul',
+      'afrobeats',
+      'gospel',
+      'classical',
+      'country',
+      'latin',
+      'brazilian',
+    ])
+    expect(strip.body.genres.find((genre: { slug: string }) => genre.slug === 'rap-hip-hop').name).toBe('Hip-hop')
+    expect(strip.body.genres.map((genre: { slug: string }) => genre.slug)).not.toContain('rock')
+
+    const index = await get('/api/genres/guide')
+    expect(index.status).toBe(200)
+    expect(index.body.genres.map((genre: { slug: string }) => genre.slug)).toEqual([
+      'blues',
+      'jazz',
+      'soul-rnb-funk',
+      'rap-hip-hop',
+      'gospel-and-religious',
+      'caribbean',
+      'latin-american',
+      'african',
+      'rock',
+      'metal',
+      'punk-and-hardcore',
+      'pop',
+      'electronic-and-dance',
+      'country-folk-americana',
+      'european-regional',
+      'middle-east-and-north-africa',
+      'south-asia',
+      'east-asia',
+      'southeast-asia-and-oceania',
+      'classical',
+      'other',
+    ])
+
+    const soul = await get('/api/genres/soul/guide')
+    expect(soul.status).toBe(200)
+    expect(soul.body.parent).toMatchObject({ slug: 'soul-rnb-funk' })
+    expect(soul.body.summary).toContain('June 1982')
+    expect(soul.body.eras).toHaveLength(5)
+    expect(soul.body.eras[0]).toMatchObject({ openGenreSlug: 'soul', openYear: 1950 })
+    expect(soul.body.eras[4].openYear).toBeNull()
+    expect(soul.body.guideOnly).toBe(false)
+
+    const jazz = await get('/api/genres/jazz/guide')
+    expect(jazz.body.children.map((child: { slug: string }) => child.slug)).toEqual(['ragtime'])
+
+    const missing = await get('/api/genres/not-a-genre/guide')
+    expect(missing.status).toBe(404)
   })
 
   it('returns a coverage cell for the missing jazz chart and the short soul chart', async () => {
@@ -228,6 +295,53 @@ describe('mix playlists', () => {
       name: 'Nope',
     }, { lastSearch: null }, writer) as { error?: string }
     expect(unknown.error).toMatch(/Unknown genre/)
+  })
+
+  it('creates a named playlist and answers from the catalog without a model', async () => {
+    const genres = [{ slug: 'soul', name: 'Soul' }]
+    const name = `Night drive ${Date.now()}`
+    const command = parseCommand(`Create playlist ${name} with Let's Stay Together`, genres)
+    expect(command?.type).toBe('create_playlist')
+    const ctx: ToolContext = { lastSearch: null }
+    const made = await runCommand(reader, command!, ctx, writer)
+    const playlistId = ctx.action?.type === 'showPlaylist' ? ctx.action.playlistId : 0
+    if (playlistId) created.push(playlistId)
+    expect(made.answer).toContain(`Created playlist ${name}.`)
+    expect(made.answer).toContain('more than one match')
+    expect(made.answer).not.toContain('added')
+    expect(ctx.action).toMatchObject({ type: 'showPlaylist', playlistId })
+
+    const addedCtx: ToolContext = { lastSearch: null }
+    const added = await runCommand(
+      reader,
+      parseCommand(`Add Let's Stay Together by Al Green to ${name}`, genres)!,
+      addedCtx,
+      writer,
+    )
+    expect(added.answer).toBe(`Added 1 song to ${name}.`)
+    expect(addedCtx.action).toMatchObject({ type: 'showPlaylist', playlistId })
+
+    const songs = await reader.song.count()
+    const counted = await runCommand(
+      reader,
+      parseCommand('how many songs are in the archive', genres)!,
+      { lastSearch: null },
+      null,
+    )
+    expect(counted.answer).toBe(`The archive has ${songs} songs.`)
+
+    const artist = await runCommand(
+      reader,
+      parseCommand('is Al Green in the archive', genres)!,
+      { lastSearch: null },
+      null,
+    )
+    expect(artist.answer).toMatch(/Al Green is in the archive/)
+
+    const chartCtx: ToolContext = { lastSearch: null }
+    const opened = await runCommand(reader, parseCommand('open soul 1972', genres)!, chartCtx, null)
+    expect(opened.answer).toBe('Opened the Soul chart for 1972.')
+    expect(chartCtx.action).toEqual({ type: 'showChart', genre: 'soul', year: 1972 })
   })
 
   it('renames, reorders, and clears a mix playlist', async () => {

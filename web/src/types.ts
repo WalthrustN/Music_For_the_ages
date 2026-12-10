@@ -6,6 +6,48 @@ export type Genre = {
   sortOrder: number
 }
 
+export type GuideIndexEntry = {
+  slug: string
+  name: string
+  summary: string | null
+  guideOnly: boolean
+  sortOrder: number
+}
+
+export type GuideChild = {
+  slug: string
+  name: string
+  summary: string | null
+  guideOnly: boolean
+  groupLabel: string | null
+  originYear: number | null
+  sortOrder: number
+}
+
+export type GuideEra = {
+  years: string
+  text: string
+  sortOrder: number
+  openGenreSlug: string | null
+  openYear: number | null
+}
+
+export type GenreGuide = {
+  slug: string
+  name: string
+  summary: string | null
+  guideOnly: boolean
+  groupLabel: string | null
+  originYear: number | null
+  sortOrder: number
+  parent: { slug: string; name: string } | null
+  aliases: string[]
+  eras: GuideEra[]
+  children: GuideChild[]
+  related: GuideChild[]
+  alsoUnder: { slug: string; name: string }[]
+}
+
 export type CoverageCell = {
   genreSlug: string
   year: number
@@ -127,6 +169,12 @@ export type UiAction =
       genre?: string
       year?: number
       rank?: number
+    }
+  | {
+      type: 'playPlaylist'
+      playlistId: number
+      name: string
+      tracks: { songId: number; title: string; artist: string; videoId: string }[]
     }
   | { type: 'showPlaylist'; playlistId: number }
 

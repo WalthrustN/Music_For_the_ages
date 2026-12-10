@@ -20,6 +20,37 @@ type SpeechRecognizer = {
 
 type SpeechCtor = new () => SpeechRecognizer
 
+export function speechInputAvailable(): boolean {
+  return recognitionCtor() != null || typeof MediaRecorder !== 'undefined'
+}
+
+export function speechOutputAvailable(): boolean {
+  return typeof window.speechSynthesis?.speak === 'function'
+}
+
+export function stopSpeaking(): void {
+  try {
+    window.speechSynthesis?.cancel()
+  } catch {
+    // The browser has no speech engine, or it already stopped.
+  }
+}
+
+export function speakText(text: string): boolean {
+  if (!speechOutputAvailable()) return false
+  const spoken = text.replace(/\s+/g, ' ').trim()
+  if (!spoken) return false
+  stopSpeaking()
+  try {
+    const utterance = new SpeechSynthesisUtterance(spoken)
+    utterance.lang = navigator.language || 'en-US'
+    window.speechSynthesis.speak(utterance)
+    return true
+  } catch {
+    return false
+  }
+}
+
 function recognitionCtor(): SpeechCtor | null {
   const candidate = window as Window & {
     SpeechRecognition?: SpeechCtor
@@ -223,6 +254,7 @@ export function useSpeech(onFinal: (text: string) => void) {
   }
 
   async function start() {
+    stopSpeaking()
     const session = sessionRef.current + 1
     sessionRef.current = session
     setError(null)

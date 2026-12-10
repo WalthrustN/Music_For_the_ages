@@ -67,13 +67,80 @@ function appearance(entry: {
 }
 
 export async function listGenres(db: PrismaClient) {
-  const genres = await db.genre.findMany({ orderBy: { sortOrder: 'asc' } })
+  const genres = await db.genre.findMany({
+    where: { guideOnly: false },
+    orderBy: { sortOrder: 'asc' },
+  })
   return genres.map(publicGenre)
+}
+
+const guideChildSelect = {
+  slug: true,
+  name: true,
+  summary: true,
+  guideOnly: true,
+  groupLabel: true,
+  originYear: true,
+  sortOrder: true,
+} as const
+
+export async function listGenreGuide(db: PrismaClient) {
+  return db.genre.findMany({
+    where: { parentId: null },
+    orderBy: { sortOrder: 'asc' },
+    select: {
+      slug: true,
+      name: true,
+      summary: true,
+      guideOnly: true,
+      sortOrder: true,
+    },
+  })
+}
+
+export async function getGenreGuide(db: PrismaClient, slug: string) {
+  const genre = await db.genre.findUnique({
+    where: { slug },
+    include: {
+      parent: { select: { slug: true, name: true } },
+      aliases: { orderBy: { name: 'asc' }, select: { name: true } },
+      eras: { orderBy: { sortOrder: 'asc' } },
+      children: { orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }], select: guideChildSelect },
+      linksFrom: { include: { to: { select: guideChildSelect } } },
+      linksTo: { include: { from: { select: { slug: true, name: true } } } },
+    },
+  })
+  if (!genre) return null
+  return {
+    slug: genre.slug,
+    name: genre.name,
+    summary: genre.summary,
+    guideOnly: genre.guideOnly,
+    groupLabel: genre.groupLabel,
+    originYear: genre.originYear,
+    sortOrder: genre.sortOrder,
+    parent: genre.parent,
+    aliases: genre.aliases.map((alias) => alias.name),
+    eras: genre.eras.map((era) => ({
+      years: era.years,
+      text: era.text,
+      sortOrder: era.sortOrder,
+      openGenreSlug: era.openGenreSlug,
+      openYear: era.openYear,
+    })),
+    children: genre.children,
+    related: genre.linksFrom
+      .map((link) => link.to)
+      .sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name)),
+    alsoUnder: genre.linksTo
+      .map((link) => link.from)
+      .sort((a, b) => a.name.localeCompare(b.name)),
+  }
 }
 
 export async function listCoverage(db: PrismaClient) {
   const [genres, rows] = await Promise.all([
-    db.genre.findMany({ orderBy: { sortOrder: 'asc' } }),
+    db.genre.findMany({ where: { guideOnly: false }, orderBy: { sortOrder: 'asc' } }),
     db.chartCoverage.findMany(),
   ])
   const order = new Map(genres.map((genre, index) => [genre.slug, index]))

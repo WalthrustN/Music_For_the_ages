@@ -53,11 +53,13 @@ export function YearNav({
   maxYear,
   counts,
   onYear,
+  onEngage,
 }: {
   year: number
   maxYear: number
   counts: Map<number, number>
   onYear: (year: number) => void
+  onEngage: () => void
 }) {
   const rootRef = useRef<HTMLDivElement>(null)
   const [slots, setSlots] = useState(5)
@@ -119,7 +121,7 @@ export function YearNav({
   }
 
   return (
-    <div ref={rootRef} className="flex flex-col gap-2 px-3 sm:px-5">
+    <div ref={rootRef} onPointerDown={onEngage} className="flex flex-col gap-2 px-3 sm:px-5">
       {counts.size > 0 && catalog.length === 0 ? (
         <p className="text-sm text-stone-300">No recordings on record for this genre.</p>
       ) : null}

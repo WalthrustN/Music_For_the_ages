@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import { describe, expect, it } from 'vitest'
+import { parseCommand } from '../src/llm/commands.js'
 import { runAssistant } from '../src/llm/loop.js'
 import { parseAnthropicResponse, parseOllamaResponse, parseOpenAIResponse } from '../src/llm/parse.js'
 import { systemPrompt } from '../src/llm/prompt.js'
@@ -71,6 +72,56 @@ describe('playback requests', () => {
     expect(answerForPlayback('There is no recording to play.', played, false)).toBe(
       'Playing "Oh Girl" by The Chi-Lites from 1972.',
     )
+  })
+})
+
+describe('plain commands', () => {
+  const genres = [
+    { slug: 'soul', name: 'Soul' },
+    { slug: 'british-soul', name: 'British Soul' },
+    { slug: 'jazz', name: 'Jazz' },
+    { slug: 'rap-hip-hop', name: 'Rap/Hip-Hop' },
+  ]
+
+  it('keeps playlist, search, and catalog commands, and leaves open questions alone', () => {
+    expect(parseCommand('Create playlist Night drive', genres)).toEqual({
+      type: 'create_playlist',
+      name: 'Night drive',
+      songs: [],
+    })
+    expect(parseCommand("Create playlist Night drive with Let's Stay Together and Superstition", genres)).toEqual({
+      type: 'create_playlist',
+      name: 'Night drive',
+      songs: ["Let's Stay Together", 'Superstition'],
+    })
+    expect(parseCommand('Make a random soul playlist', genres)).toBeNull()
+    expect(parseCommand('Add Superstition to Night drive', genres)).toEqual({
+      type: 'add_to_playlist',
+      playlist: 'Night drive',
+      songs: ['Superstition'],
+    })
+    expect(parseCommand('Play the Night drive playlist', genres)).toEqual({
+      type: 'play_playlist',
+      name: 'Night drive',
+      start: true,
+    })
+    expect(parseCommand('Open playlist Night drive', genres)).toMatchObject({ start: false })
+    expect(parseCommand('open soul 1972', genres)).toEqual({
+      type: 'open_chart',
+      genre: 'soul',
+      genreName: 'Soul',
+      year: 1972,
+    })
+    expect(parseCommand('which years have recordings for british soul', genres)).toMatchObject({
+      kind: 'genre_years',
+      genre: 'british-soul',
+    })
+    expect(parseCommand('how many songs are in the archive', genres)).toMatchObject({ kind: 'counts', subject: 'songs' })
+    expect(parseCommand('how many songs by Al Green', genres)).toBeNull()
+    expect(parseCommand('is Al Green in the archive?', genres)).toEqual({ type: 'catalog', kind: 'lookup', name: 'Al Green' })
+    expect(parseCommand("search for Let's Stay Together", genres)).toEqual({ type: 'search', text: "Let's Stay Together" })
+    expect(parseCommand('Play Oh Girl', genres)).toBeNull()
+    expect(parseCommand('Who sang Oh Girl?', genres)).toBeNull()
   })
 })
 

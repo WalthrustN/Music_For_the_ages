@@ -1,5 +1,6 @@
 import { PrismaClient, type Prisma } from '@prisma/client'
 import { loadEnv } from '../src/env.js'
+import { seedGenreGuide } from '../src/genre-guide.js'
 import { GENRES } from '../src/genres.js'
 import { linkRecordings } from '../src/recordings.js'
 import { seedSoulListening } from '../src/soul-listening.js'
@@ -76,10 +77,12 @@ async function main(): Promise<void> {
           update: { name: genre.name, sortOrder: genre.sortOrder },
         })
       }
-      return removeMockSongs(tx)
+      const parents = await seedGenreGuide(tx)
+      const removed = await removeMockSongs(tx)
+      return { parents, removed }
     }, { timeout: 120_000 })
-    console.log(`Seeded ${GENRES.length} genres.`)
-    console.log(`Removed ${removed} mock songs.`)
+    console.log(`Seeded ${GENRES.length} chart genres and ${removed.parents} guide families.`)
+    console.log(`Removed ${removed.removed} mock songs.`)
     await seedSoulListening(prisma)
     const linked = await linkRecordings(prisma)
     console.log(`Linked ${linked} songs that had no recording yet.`)

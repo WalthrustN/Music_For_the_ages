@@ -6,14 +6,26 @@ import { thumbnailUrl } from '../youtube'
 type RowData = {
   entries: ChartSong[]
   highlightRank: number | null
-  playlistArmed: boolean
+  cursorSongId: number | null
+  playlistIds: ReadonlySet<number>
   onOpenSong: (id: number) => void
   onOpenArtist: (id: number) => void
   onPlay: (entry: ChartSong) => void
   onAdd: (entry: ChartSong) => void
+  onFocusSong: (entry: ChartSong) => void
 }
 
-function Thumbnail({ entry, onOpenSong, onPlay }: { entry: ChartSong; onOpenSong: (id: number) => void; onPlay: (entry: ChartSong) => void }) {
+function Thumbnail({
+  entry,
+  onOpenSong,
+  onPlay,
+  onFocusSong,
+}: {
+  entry: ChartSong
+  onOpenSong: (id: number) => void
+  onPlay: (entry: ChartSong) => void
+  onFocusSong: (entry: ChartSong) => void
+}) {
   const videoId = entry.song.youtubeVideoId
   if (!videoId) {
     return (
@@ -32,7 +44,10 @@ function Thumbnail({ entry, onOpenSong, onPlay }: { entry: ChartSong; onOpenSong
       type="button"
       aria-label={`Play ${entry.song.title} by ${entry.artist.name}`}
       className="relative h-10 w-16 overflow-hidden rounded-md bg-black"
-      onClick={() => onPlay(entry)}
+      onClick={() => {
+        onFocusSong(entry)
+        onPlay(entry)
+      }}
     >
       <img src={thumbnailUrl(videoId)} alt="" className="h-full w-full object-cover" />
       <span className="absolute inset-0 grid place-items-center bg-black/30 text-sm text-ivory" aria-hidden="true">▶</span>
@@ -42,27 +57,43 @@ function Thumbnail({ entry, onOpenSong, onPlay }: { entry: ChartSong; onOpenSong
 
 function Row({ index, style, data }: ListChildComponentProps<RowData>) {
   const entry = data.entries[index]
-  const active = entry.bestRank === data.highlightRank
+  const cursor = entry.song.id === data.cursorSongId
+  const active = cursor || (data.cursorSongId == null && entry.bestRank === data.highlightRank)
+  const onPlaylist = data.playlistIds.has(entry.song.id)
   const sources = [...new Set(entry.charts.map((chart) => chart.sourceName))].join(', ')
   return (
     <div style={style} className="px-2">
-      <div className={`grid h-16 grid-cols-[3rem_4.5rem_minmax(0,1fr)_auto_auto] items-center gap-3 rounded-2xl px-3 ${
-        active ? 'bg-amber-200/20 ring-1 ring-amber-200/80' : 'hover:bg-white/5'
-      }`}
+      <div
+        className={`grid h-16 grid-cols-[3rem_4.5rem_minmax(0,1fr)_auto_auto] items-center gap-3 rounded-2xl px-3 ${
+          active
+            ? 'bg-amber-200/20 ring-1 ring-amber-200/80'
+            : onPlaylist
+              ? 'bg-amber-100/10 ring-1 ring-gold/40'
+              : 'hover:bg-white/5'
+        }`}
+        aria-current={cursor ? 'true' : undefined}
       >
         <span className="font-serif text-lg tabular-nums text-gold">{String(entry.bestRank).padStart(2, '0')}</span>
-        <Thumbnail entry={entry} onOpenSong={data.onOpenSong} onPlay={data.onPlay} />
+        <Thumbnail entry={entry} onOpenSong={data.onOpenSong} onPlay={data.onPlay} onFocusSong={data.onFocusSong} />
         <span className="min-w-0">
-          <button
-            type="button"
-            className="block max-w-full truncate text-left font-serif text-lg text-ivory"
-            onClick={() => {
-              data.onOpenSong(entry.song.id)
-              if (entry.song.youtubeVideoId) data.onPlay(entry)
-            }}
-          >
-            {entry.song.title}
-          </button>
+          <span className="flex min-w-0 items-center gap-2">
+            <button
+              type="button"
+              className="min-w-0 truncate text-left font-serif text-lg text-ivory"
+              onClick={() => {
+                data.onFocusSong(entry)
+                data.onOpenSong(entry.song.id)
+                if (entry.song.youtubeVideoId) data.onPlay(entry)
+              }}
+            >
+              {entry.song.title}
+            </button>
+            {onPlaylist ? (
+              <span className="shrink-0 rounded-full bg-amber-100/15 px-2 py-0.5 text-[10px] uppercase tracking-wide text-gold">
+                On playlist
+              </span>
+            ) : null}
+          </span>
           <button
             type="button"
             className="block max-w-full truncate text-left text-sm text-stone-300"
@@ -74,16 +105,17 @@ function Row({ index, style, data }: ListChildComponentProps<RowData>) {
         <span className="max-w-40 truncate text-right text-xs text-stone-400">{sources}</span>
         <button
           type="button"
-          aria-label={`Add ${entry.song.title} to playlist`}
-          title="Add to playlist"
+          aria-pressed={onPlaylist}
+          aria-label={onPlaylist ? `Remove ${entry.song.title} from playlist` : `Add ${entry.song.title} to playlist`}
+          title={onPlaylist ? 'On this playlist' : 'Add to playlist'}
           className={`grid h-7 w-7 shrink-0 place-items-center rounded-full border text-sm ${
-            data.playlistArmed
-              ? 'border-gold/50 text-gold hover:bg-white/10'
+            onPlaylist
+              ? 'border-amber-100 bg-amber-100 text-neutral-950'
               : 'border-white/20 text-ivory hover:bg-white/10'
           }`}
           onClick={() => data.onAdd(entry)}
         >
-          +
+          {onPlaylist ? '✓' : '+'}
         </button>
       </div>
     </div>
@@ -99,11 +131,14 @@ export function ChartList({
   error,
   onRetry,
   highlightRank,
+  cursorSongId,
+  playlistIds,
+  keyHint,
   onOpenSong,
   onOpenArtist,
   onPlay,
   onAdd,
-  playlistArmed,
+  onFocusSong,
 }: {
   genreName: string
   year: number
@@ -113,11 +148,14 @@ export function ChartList({
   error: Error | null
   onRetry: () => void
   highlightRank: number | null
+  cursorSongId: number | null
+  playlistIds: ReadonlySet<number>
+  keyHint: string
   onOpenSong: (id: number) => void
   onOpenArtist: (id: number) => void
   onPlay: (entry: ChartSong) => void
   onAdd: (entry: ChartSong) => void
-  playlistArmed: boolean
+  onFocusSong: (entry: ChartSong) => void
 }) {
   const frame = useRef<HTMLDivElement>(null)
   const listRef = useRef<FixedSizeList>(null)
@@ -134,16 +172,27 @@ export function ChartList({
   }, [chart?.songs.length, isLoading])
 
   useEffect(() => {
+    if (cursorSongId != null) {
+      const index = entries.findIndex((entry) => entry.song.id === cursorSongId)
+      if (index >= 0) listRef.current?.scrollToItem(index, 'smart')
+      return
+    }
     if (highlightRank == null) return
     const index = entries.findIndex((entry) => entry.bestRank === highlightRank)
     if (index >= 0) listRef.current?.scrollToItem(index, 'center')
-  }, [highlightRank, entries])
+  }, [cursorSongId, highlightRank, entries])
+
+  const cursorEntry = cursorSongId == null ? null : entries.find((entry) => entry.song.id === cursorSongId) ?? null
 
   return (
     <section className="panel-glass flex min-h-0 flex-1 flex-col rounded-3xl border border-white/15 shadow-2xl shadow-black/40" aria-labelledby="chart-heading">
       <header className="border-b border-white/10 px-4 py-4 sm:px-6">
         <p className="text-xs uppercase tracking-[0.2em] text-gold">{genreName}</p>
         <h2 id="chart-heading" className="font-serif text-4xl text-ivory">{year}</h2>
+        <p className="mt-1 text-xs text-stone-400">{keyHint}</p>
+        <p className="sr-only" aria-live="polite">
+          {cursorEntry ? `${cursorEntry.song.title} by ${cursorEntry.artist.name}` : ''}
+        </p>
         {isLoading ? <div className="mt-3 h-4 w-48 animate-pulse rounded bg-white/10" /> : null}
         {chart && chart.charts.length > 0 ? (
           <div className="mt-3 space-y-2 text-sm text-stone-200">
@@ -197,7 +246,7 @@ export function ChartList({
             width="100%"
             itemCount={entries.length}
             itemSize={72}
-            itemData={{ entries, highlightRank, playlistArmed, onOpenSong, onOpenArtist, onPlay, onAdd }}
+            itemData={{ entries, highlightRank, cursorSongId, playlistIds, onOpenSong, onOpenArtist, onPlay, onAdd, onFocusSong }}
             itemKey={(index, data) => data.entries[index].song.id}
             overscanCount={8}
             style={{ position: 'absolute', inset: 0 }}

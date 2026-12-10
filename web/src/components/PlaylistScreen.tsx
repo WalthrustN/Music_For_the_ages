@@ -3,9 +3,9 @@ import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as Rea
 import { api } from '../api'
 import type { Playback, PlaybackProgress } from '../hooks/usePlayback'
 import { usePlaylists } from '../hooks/usePlaylists'
-import { formatClock, queueFromEntries, toQueue, type PlaybackPhase, type QueueTrack } from '../playback'
+import { formatClock, queueFromEntries, toQueue, type PlaybackPhase, type QueueTrack, type RepeatMode } from '../playback'
 import type { MixPlaylist, SearchHit } from '../types'
-import { TransportButtons } from './Transport'
+import { RepeatButton, ShuffleButton, TransportButtons } from './Transport'
 import { Visualizer } from './Visualizer'
 
 type StageMode = 'video' | 'frequencies' | 'now'
@@ -28,7 +28,7 @@ export function PlaylistScreen({
   onBack: () => void
 }) {
   const slotRef = useRef<HTMLDivElement>(null)
-  const { controls, session, phase, progress, current, notice, playerFailed } = playback
+  const { controls, session, phase, progress, current, notice, playerFailed, shuffle, repeatMode, hasNext } = playback
   const { query, create, add, remove, reorder } = usePlaylists()
   const [name, setName] = useState('')
   const [songQuery, setSongQuery] = useState('')
@@ -159,8 +159,8 @@ export function PlaylistScreen({
     event.currentTarget.querySelector<HTMLButtonElement>(`[data-mode="${next}"]`)?.focus()
   }
 
-  const atEnd = !session || session.index >= session.tracks.length - 1
-  const upcoming = hintedSongs(active, session, playingHere)
+  const atEnd = !session || !hasNext
+  const upcoming = playingHere ? playback.upNext : hintedSongs(active, session, false)
   const positionLabel = playingHere && session
     ? `${session.index + 1} of ${session.tracks.length}`
     : active
@@ -247,6 +247,10 @@ export function PlaylistScreen({
                 onToggle={onToggle}
                 onNext={controls.next}
                 onSeek={controls.seek}
+                shuffle={shuffle}
+                repeatMode={repeatMode}
+                onShuffle={controls.toggleShuffle}
+                onRepeat={controls.cycleRepeat}
                 onPlay={(songId) => {
                   if (!active) return
                   const index = active.entries.findIndex((entry) => entry.song.id === songId)
@@ -258,13 +262,17 @@ export function PlaylistScreen({
 
           {mode === 'now' ? null : (
             <div className="flex flex-wrap items-center gap-3 border-t border-white/10 bg-black/55 px-3 py-2.5 sm:px-4">
-              <TransportButtons
-                phase={session ? phase : 'paused'}
-                atEnd={atEnd}
-                onPrevious={controls.previous}
-                onToggle={onToggle}
-                onNext={controls.next}
-              />
+              <div className="flex items-center gap-1">
+                <ShuffleButton shuffle={shuffle} onToggle={controls.toggleShuffle} />
+                <TransportButtons
+                  phase={session ? phase : 'paused'}
+                  atEnd={atEnd}
+                  onPrevious={controls.previous}
+                  onToggle={onToggle}
+                  onNext={controls.next}
+                />
+                <RepeatButton repeatMode={repeatMode} onCycle={controls.cycleRepeat} />
+              </div>
               <p className="min-w-0 max-w-full flex-[1_1_12rem] truncate text-sm text-stone-200">
                 {current ? (
                   <>
@@ -506,6 +514,10 @@ function NowPlaying({
   onNext,
   onSeek,
   onPlay,
+  shuffle,
+  repeatMode,
+  onShuffle,
+  onRepeat,
 }: {
   playlistName: string | null
   note: string | null
@@ -523,6 +535,10 @@ function NowPlaying({
   onNext: () => void
   onSeek: (seconds: number) => void
   onPlay: (songId: number) => void
+  shuffle: boolean
+  repeatMode: RepeatMode
+  onShuffle: () => void
+  onRepeat: () => void
 }) {
   return (
     <div className="absolute inset-0 overflow-y-auto">
@@ -535,8 +551,10 @@ function NowPlaying({
         </p>
         <p className="mt-3 max-w-xl text-lg text-stone-300">{artist ?? idleCopy}</p>
         {note ? <p className="mt-2 max-w-xl text-sm text-stone-400">{note}</p> : null}
-        <div className="mt-6">
+        <div className="mt-6 flex items-center gap-4">
+          <ShuffleButton large shuffle={shuffle} onToggle={onShuffle} />
           <TransportButtons large phase={phase} atEnd={atEnd} onPrevious={onPrevious} onToggle={onToggle} onNext={onNext} />
+          <RepeatButton large repeatMode={repeatMode} onCycle={onRepeat} />
         </div>
         <Seek
           className="mt-5 flex w-full max-w-xl items-center gap-3"
@@ -550,7 +568,7 @@ function NowPlaying({
             <p className="text-xs uppercase tracking-[0.18em] text-gold">{upcomingLabel}</p>
             <ul className="mt-2" aria-label={upcomingLabel}>
               {upcoming.map((track) => (
-                <li key={track.songId}>
+                <li key={track.uid ?? `${track.songId}-${track.year ?? 'track'}-${track.videoId}`}>
                   <button
                     type="button"
                     className="flex w-full items-baseline justify-between gap-4 rounded-2xl px-2 py-2 text-left hover:bg-white/10"

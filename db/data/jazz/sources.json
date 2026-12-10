@@ -262,7 +262,7 @@
   "jazz_1976.csv": {
     "source": "Jazz standards",
     "official": false,
-    "note": "Breezin' and This Masquerade are from George Benson, Breezin', Warner Bros., 1976. The order is a listening order, not a chart rank."
+    "note": "Breezin', This Masquerade, and Affirmation are from George Benson, Breezin', Warner Bros., 1976. Westchester Lady is from Bob James, Three, CTI, 1976. The order is a listening order, not a chart rank."
   },
   "jazz_1977.csv": {
     "source": "Jazz standards",
@@ -272,17 +272,22 @@
   "jazz_1978.csv": {
     "source": "Jazz standards",
     "official": false,
-    "note": "Phase Dance is from the Pat Metheny Group, Pat Metheny Group, ECM, 1978. Angela, the theme from Taxi, is from Bob James, Touchdown, Tappan Zee/Columbia, 1978. The order is a listening order, not a chart rank."
+    "note": "Phase Dance is from the Pat Metheny Group, Pat Metheny Group, ECM, 1978. Angela, the theme from Taxi, is from Bob James, Touchdown, Tappan Zee/Columbia, 1978. On Broadway is the live version from George Benson, Weekend in L.A., Warner Bros., 1978, recorded at the Roxy in West Hollywood. Shaker Song is from Spyro Gyra, Spyro Gyra. The band first pressed that album in 1977 on Crosseyed Bear. Amherst issued it in 1978, and the single charted that year. The order is a listening order, not a chart rank."
   },
   "jazz_1979.csv": {
     "source": "Jazz standards",
     "official": false,
-    "note": "Rain Dance is from the Jeff Lorber Fusion, Water Sign, 1979. The order is a listening order, not a chart rank."
+    "note": "Rain Dance is from the Jeff Lorber Fusion, Water Sign, 1979. Morning Dance is the title piece of Spyro Gyra, Morning Dance, Infinity, 1979. The order is a listening order, not a chart rank."
   },
   "jazz_1980.csv": {
     "source": "Jazz standards",
     "official": false,
-    "note": "Just the Two of Us, with Bill Withers singing, and Winelight are from Grover Washington, Jr., Winelight, Elektra, 1980. Give Me the Night is from George Benson, Give Me the Night, Warner Bros., 1980. Hideaway is the title piece of David Sanborn, Hideaway, Warner Bros., 1980. These are contemporary jazz records, filed under jazz. The order is a listening order, not a chart rank."
+    "note": "Just the Two of Us, with Bill Withers singing, and Winelight are from Grover Washington, Jr., Winelight, Elektra, 1980. Give Me the Night is from George Benson, Give Me the Night, Warner Bros., 1980. Hideaway is the title piece of David Sanborn, Hideaway, Warner Bros., 1980. Catching the Sun is the title piece of Spyro Gyra, Catching the Sun, MCA, 1980. These are contemporary jazz records, filed under jazz. The order is a listening order, not a chart rank."
+  },
+  "jazz_1981.csv": {
+    "source": "Jazz standards",
+    "official": false,
+    "note": "Turn Your Love Around was recorded for George Benson, The George Benson Collection, Warner Bros., 1981. Sign of the Times is the title piece of Bob James, Sign of the Times, Tappan Zee/Columbia, 1981. The order is a listening order, not a chart rank."
   },
   "jazz_1982.csv": {
     "source": "Jazz standards",
@@ -292,22 +297,22 @@
   "jazz_1985.csv": {
     "source": "Jazz standards",
     "official": false,
-    "note": "Pacific Coast Highway is from Jeff Lorber, Step by Step, Arista, 1985. Kyle's Smiles is from Kirk Whalum, Floppy Disk, 1985. The order is a listening order, not a chart rank."
+    "note": "Pacific Coast Highway is from Jeff Lorber, Step by Step, Arista, 1985. Kyle's Smiles is from Kirk Whalum, Floppy Disk, 1985. Heartbeat is from Spyro Gyra, Alternating Currents, MCA, 1985. The order is a listening order, not a chart rank."
   },
   "jazz_1986.csv": {
     "source": "Jazz standards",
     "official": false,
-    "note": "Songbird is from Kenny G, Duotones, Arista, 1986. Maputo is from Bob James and David Sanborn, Double Vision, Warner Bros., 1986. Facts of Love, sung by Karyn White, is from Jeff Lorber, Private Passion, Warner Bros., 1986. The order is a listening order, not a chart rank."
+    "note": "Songbird is from Kenny G, Duotones, Arista, 1986. Maputo is from Bob James and David Sanborn, Double Vision, Warner Bros., 1986. Since I Fell for You, with Al Jarreau singing, is from that same album. Facts of Love, sung by Karyn White, is from Jeff Lorber, Private Passion, Warner Bros., 1986. The order is a listening order, not a chart rank."
   },
   "jazz_1987.csv": {
     "source": "Jazz standards",
     "official": false,
-    "note": "Last Train Home is from the Pat Metheny Group, Still Life (Talking), Geffen, 1987. Chicago Song is from David Sanborn, A Change of Heart, Warner Bros., 1987. The order is a listening order, not a chart rank."
+    "note": "Last Train Home is from the Pat Metheny Group, Still Life (Talking), Geffen, 1987. Chicago Song and The Dream are from David Sanborn, A Change of Heart, Warner Bros., 1987. So Amazing is from Gerald Albright, Just Between Us, Atlantic, released in October 1987. Joy Ride is from Spyro Gyra, Stories Without Words, MCA, 1987. The order is a listening order, not a chart rank."
   },
   "jazz_1988.csv": {
     "source": "Jazz standards",
     "official": false,
-    "note": "Silhouette is the title piece of Kenny G, Silhouette, Arista, 1988. Bermuda Nights and When You Say You Love Me are from Gerald Albright, Bermuda Nights, Atlantic, 1988. The order is a listening order, not a chart rank."
+    "note": "Silhouette is the title piece of Kenny G, Silhouette, Arista, 1988. Bermuda Nights, When You Say You Love Me, and In the Mood are from Gerald Albright, Bermuda Nights, Atlantic, 1988. The In the Mood single charted in 1989. The Wave and Give Me Your Love are from Kirk Whalum, And You Know That!, Columbia, 1988. The order is a listening order, not a chart rank."
   },
   "jazz_1991.csv": {
     "source": "Jazz standards",
@@ -317,7 +322,7 @@
   "jazz_1992.csv": {
     "source": "Jazz standards",
     "official": false,
-    "note": "Forever in Love is from Kenny G, Breathless, Arista, 1992. The order is a listening order, not a chart rank."
+    "note": "Forever in Love and Sentimental are from Kenny G, Breathless, Arista, 1992. The Sentimental single came out in 1993. Bang Bang is from David Sanborn, Upfront, Elektra, 1992. The order is a listening order, not a chart rank."
   },
   "jazz_1993.csv": {
     "source": "Jazz standards",
@@ -327,12 +332,17 @@
   "jazz_1995.csv": {
     "source": "Jazz standards",
     "official": false,
-    "note": "Roundball Rock and A Thousand Summers are from John Tesh, Live at Red Rocks, GTS, 1995, with the Colorado Symphony Orchestra. Roundball Rock is the theme he wrote for the NBA on NBC. His records sit on the new-age line. They are filed under jazz because that is the closest genre here. The order is a listening order, not a chart rank."
+    "note": "A Thousand Summers, Key of Love, Barcelona, and Garden City are from John Tesh, Live at Red Rocks, GTS, 1995, with the Colorado Symphony Orchestra. Roundball Rock is the theme he wrote for the NBA on NBC, filed with those 1995 records. The published Live at Red Rocks CD track list does not include it. Seduction is the title piece of Boney James, Seduction, Warner Bros., 1995. John Tesh's records sit on the new-age line. They are filed under jazz because that is the closest genre here. The order is a listening order, not a chart rank."
   },
   "jazz_1997.csv": {
     "source": "Jazz standards",
     "official": false,
-    "note": "Sweet Thing is the title piece of Boney James, Sweet Thing, 1997. Peel Me a Grape is from Diana Krall, Love Scenes, 1997. The order is a listening order, not a chart rank."
+    "note": "Sweet Thing and It's All Good are from Boney James, Sweet Thing, Warner Bros., 1997. Peel Me a Grape is from Diana Krall, Love Scenes, 1997. The order is a listening order, not a chart rank."
+  },
+  "jazz_1999.csv": {
+    "source": "Jazz standards",
+    "official": false,
+    "note": "Together Again and Know You by Heart are from Dave Koz, The Dance, Capitol, 1999. Are You Ready? is from Boney James, Body Language, Warner Bros., 1999. The order is a listening order, not a chart rank."
   },
   "jazz_2000.csv": {
     "source": "Jazz standards",
@@ -342,11 +352,21 @@
   "jazz_2001.csv": {
     "source": "Jazz standards",
     "official": false,
-    "note": "The Look of Love is the title piece of Diana Krall, The Look of Love, Verve, 2001. The order is a listening order, not a chart rank."
+    "note": "The Look of Love is the title piece of Diana Krall, The Look of Love, Verve, 2001. Streets Ahead is from Chris Botti, Night Sessions, Columbia, 2001. The order is a listening order, not a chart rank."
+  },
+  "jazz_2002.csv": {
+    "source": "Jazz standards",
+    "official": false,
+    "note": "Rewind and Slam Dunk are from Euge Groove, Play Date, Warner Bros., 2002. His own site calls both number 1 radio hits from that album. The order is a listening order, not a chart rank."
   },
   "jazz_2004.csv": {
     "source": "Jazz standards",
     "official": false,
-    "note": "When I Fall in Love, Cinema Paradiso, and What'll I Do? are from Chris Botti, When I Fall in Love, Columbia, 2004. Billy Childs plays on Cinema Paradiso. Paula Cole sings What'll I Do?. The order is a listening order, not a chart rank."
+    "note": "When I Fall in Love, Cinema Paradiso, and What'll I Do? are from Chris Botti, When I Fall in Love, Columbia, 2004. Billy Childs plays on Cinema Paradiso. Paula Cole sings What'll I Do?. Livin' Large is the title piece of Euge Groove, Livin' Large, Narada, 2004. The order is a listening order, not a chart rank."
+  },
+  "jazz_2007.csv": {
+    "source": "Jazz standards",
+    "official": false,
+    "note": "Italia, with Andrea Bocelli singing, is the title piece of Chris Botti, Italia, Columbia, 2007. The order is a listening order, not a chart rank."
   }
 }

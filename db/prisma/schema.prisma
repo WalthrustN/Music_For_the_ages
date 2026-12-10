@@ -9,18 +9,61 @@ datasource db {
 }
 
 model Genre {
-  id        Int     @id @default(autoincrement())
-  slug      String  @unique
-  name      String
-  parentId  Int?    @map("parent_id")
-  sortOrder Int     @default(0) @map("sort_order")
-  parent    Genre?      @relation("GenreParent", fields: [parentId], references: [id], onDelete: SetNull)
-  children  Genre[]     @relation("GenreParent")
-  charts    Chart[]
-  playlists Playlist[]
-  songs     SongGenre[]
+  id         Int      @id @default(autoincrement())
+  slug       String   @unique
+  name       String
+  parentId   Int?     @map("parent_id")
+  sortOrder  Int      @default(0) @map("sort_order")
+  summary    String?  @db.Text
+  guideOnly  Boolean  @default(false) @map("guide_only")
+  groupLabel String?  @map("group_label")
+  originYear Int?     @map("origin_year")
+  parent     Genre?   @relation("GenreParent", fields: [parentId], references: [id], onDelete: SetNull)
+  children   Genre[]  @relation("GenreParent")
+  aliases    GenreAlias[]
+  eras       GenreEra[]
+  linksFrom  GenreLink[] @relation("GenreLinkFrom")
+  linksTo    GenreLink[] @relation("GenreLinkTo")
+  charts     Chart[]
+  playlists  Playlist[]
+  songs      SongGenre[]
 
   @@map("genres")
+}
+
+model GenreAlias {
+  id      Int    @id @default(autoincrement())
+  genreId Int    @map("genre_id")
+  name    String
+  genre   Genre  @relation(fields: [genreId], references: [id], onDelete: Cascade)
+
+  @@unique([genreId, name])
+  @@map("genre_aliases")
+}
+
+model GenreLink {
+  fromId Int   @map("from_id")
+  toId   Int   @map("to_id")
+  from   Genre @relation("GenreLinkFrom", fields: [fromId], references: [id], onDelete: Cascade)
+  to     Genre @relation("GenreLinkTo", fields: [toId], references: [id], onDelete: Cascade)
+
+  @@id([fromId, toId])
+  @@index([toId])
+  @@map("genre_links")
+}
+
+model GenreEra {
+  id            Int     @id @default(autoincrement())
+  genreId       Int     @map("genre_id")
+  sortOrder     Int     @default(0) @map("sort_order")
+  years         String
+  text          String  @db.Text
+  openGenreSlug String? @map("open_genre_slug")
+  openYear      Int?    @map("open_year")
+  genre         Genre   @relation(fields: [genreId], references: [id], onDelete: Cascade)
+
+  @@index([genreId, sortOrder])
+  @@map("genre_eras")
 }
 
 model Artist {

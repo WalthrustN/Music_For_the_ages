@@ -1,10 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   RESTART_AFTER_SECONDS,
+  playOrder,
   sameQueue,
+  shouldPrefetchNextYear,
+  shuffledAfter,
+  stationLabel,
+  stationYearCandidates,
+  stepSongId,
   type PlaybackPhase,
   type PlaybackSession,
+  type PlaybackStation,
   type QueueTrack,
+  type RepeatMode,
 } from '../playback'
 import {
   loadYouTubeIframeApi,
@@ -22,7 +30,11 @@ export type PlayTracksInput = {
   playlistName: string | null
   tracks: QueueTrack[]
   index: number
+  station?: PlaybackStation | null
 }
+
+export type StationLoader = (genreSlug: string, year: number) => Promise<QueueTrack[]>
+export type StationCatalog = (genreSlug: string) => number[]
 
 type SlotName = 'mini' | 'full'
 
@@ -34,7 +46,12 @@ export type PlaybackControls = {
   previous: () => void
   seek: (seconds: number) => void
   close: () => void
+  cycleRepeat: () => void
+  toggleShuffle: () => void
   syncPlaylist: (playlistId: number, playlistName: string, tracks: QueueTrack[]) => void
+  setStationLoader: (loader: StationLoader) => void
+  setStationCatalog: (catalog: StationCatalog) => void
+  prefetchStation: () => void
   registerSlot: (name: SlotName, element: HTMLElement | null) => void
   place: (where: SlotName | 'park') => void
   bindHost: (element: HTMLDivElement | null) => void
@@ -47,6 +64,10 @@ export type Playback = {
   notice: string | null
   current: QueueTrack | null
   playerFailed: boolean
+  repeatMode: RepeatMode
+  shuffle: boolean
+  hasNext: boolean
+  upNext: QueueTrack[]
   controls: PlaybackControls
 }
 
@@ -56,6 +77,8 @@ export function usePlayback(): Playback {
   const [progress, setProgress] = useState<PlaybackProgress>({ current: 0, duration: 0 })
   const [notice, setNotice] = useState<string | null>(null)
   const [playerFailed, setPlayerFailed] = useState(false)
+  const [repeatMode, setRepeatMode] = useState<RepeatMode>('off')
+  const [shuffle, setShuffle] = useState(false)
   const [placed, setPlaced] = useState<SlotName | 'park'>('park')
   const [frameKey, setFrameKey] = useState(0)
   const [hostReady, setHostReady] = useState(false)
@@ -67,10 +90,24 @@ export function usePlayback(): Playback {
   const loadedRef = useRef<string | null>(null)
   const endedFor = useRef<string | null>(null)
   const advancing = useRef(false)
+  const errorSkips = useRef(0)
+  const repeatRef = useRef<RepeatMode>('off')
+  const shuffleRef = useRef(false)
+  const shuffleOrder = useRef<number[]>([])
+  const stepRef = useRef<(delta: 1 | -1) => number | null>(() => null)
   const hostRef = useRef<HTMLDivElement | null>(null)
   const slots = useRef<Record<SlotName, HTMLElement | null>>({ mini: null, full: null })
   const destinationRef = useRef<SlotName | 'park'>('park')
   const life = useRef(0)
+  const uidRef = useRef(1)
+  const stationGen = useRef(0)
+  const inflight = useRef<Promise<void> | null>(null)
+  const continuing = useRef(false)
+  const loaderRef = useRef<StationLoader | null>(null)
+  const catalogRef = useRef<StationCatalog | null>(null)
+  const exhaustedTail = useRef<string | null>(null)
+  const aheadRef = useRef<(force: boolean) => Promise<void>>(async () => {})
+  const continueRef = useRef<() => void>(() => {})
   const handlers = useRef({
     onState: (_state: number) => {},
     onError: () => {},
@@ -119,15 +156,109 @@ export function usePlayback(): Playback {
     }
   }
 
+  function stamp(tracks: QueueTrack[]): QueueTrack[] {
+    return tracks.map((track) => ({ ...track, uid: uidRef.current++ }))
+  }
+
+  function trackKey(track: QueueTrack): number {
+    return track.uid ?? track.songId
+  }
+
+  function yearsFor(station: PlaybackStation): number[] {
+    const live = catalogRef.current?.(station.genreSlug) ?? []
+    if (live.length === 0) return station.years
+    return [...new Set([...station.years, ...live])].sort((left, right) => left - right)
+  }
+
+  function labeled(session: PlaybackSession, index: number): PlaybackSession {
+    if (!session.station) return { ...session, index }
+    const year = session.tracks[index]?.year
+    return { ...session, index, playlistName: stationLabel(session.station.genreName, year) }
+  }
+
   function go(index: number) {
     const current = sessionRef.current
     if (!current) return
     const nextIndex = Math.max(0, Math.min(index, current.tracks.length - 1))
-    const next = { ...current, index: nextIndex }
+    const next = labeled(current, nextIndex)
     commit(next)
     setPhase('playing')
     const track = next.tracks[nextIndex]
     if (track) playVideoId(track.videoId, true)
+    if (next.station) void aheadRef.current(false)
+  }
+
+  async function loadAhead(gen: number, force: boolean) {
+    const loader = loaderRef.current
+    let session = sessionRef.current
+    if (!loader || !session?.station) return
+    const years = yearsFor(session.station)
+    if (!force && !shouldPrefetchNextYear(years, session.tracks, session.index)) return
+    const lastYear = session.tracks[session.tracks.length - 1]?.year
+    if (lastYear == null) return
+    const mark = `${session.station.genreSlug}:${lastYear}:${session.tracks.length}:${years.length}`
+    if (!force && exhaustedTail.current === mark) return
+    const candidates = stationYearCandidates(years, lastYear, force)
+    for (const year of candidates) {
+      let loaded: QueueTrack[]
+      try {
+        loaded = await loader(session.station.genreSlug, year)
+      } catch {
+        if (force && stationGen.current === gen) setNotice('The next year could not be loaded.')
+        return
+      }
+      if (stationGen.current !== gen) return
+      session = sessionRef.current
+      if (!session?.station) return
+      if (loaded.length === 0) continue
+      const stamped = stamp(loaded.map((track) => ({ ...track, year: track.year ?? year })))
+      commit({ ...session, tracks: [...session.tracks, ...stamped] })
+      return
+    }
+    if (!force) exhaustedTail.current = mark
+  }
+
+  async function ensureAhead(force: boolean) {
+    if (inflight.current) {
+      if (!force) return
+      await inflight.current
+    }
+    const gen = stationGen.current
+    if (!sessionRef.current?.station || stationGen.current !== gen) return
+    const job = loadAhead(gen, force)
+    inflight.current = job
+    try {
+      await job
+    } finally {
+      if (inflight.current === job) inflight.current = null
+    }
+  }
+
+  async function continueForward() {
+    if (continuing.current) return
+    continuing.current = true
+    advancing.current = true
+    const gen = stationGen.current
+    try {
+      if (inflight.current) await inflight.current
+      if (stationGen.current !== gen) return
+      let nextIndex = stepRef.current(1)
+      if (nextIndex == null) {
+        await ensureAhead(true)
+        if (stationGen.current !== gen) return
+        nextIndex = stepRef.current(1)
+      }
+      if (nextIndex != null) go(nextIndex)
+      else {
+        setNotice('No further recordings in this genre.')
+        setPhase('ended')
+      }
+    } finally {
+      continuing.current = false
+      window.setTimeout(() => {
+        advancing.current = false
+      }, 700)
+    }
   }
 
   function handleEnded() {
@@ -146,12 +277,26 @@ export function usePlayback(): Playback {
     const key = `${currentSession.index}:${current.videoId}`
     if (endedFor.current === key) return
     endedFor.current = key
-    if (currentSession.index < currentSession.tracks.length - 1) {
+    if (repeatRef.current === 'one') {
       advancing.current = true
-      go(currentSession.index + 1)
+      setPhase('playing')
+      playVideoId(current.videoId, true)
       window.setTimeout(() => {
         advancing.current = false
       }, 700)
+      return
+    }
+    const nextIndex = stepRef.current(1)
+    if (nextIndex != null) {
+      advancing.current = true
+      go(nextIndex)
+      window.setTimeout(() => {
+        advancing.current = false
+      }, 700)
+      return
+    }
+    if (currentSession.station) {
+      void continueForward()
       return
     }
     setPhase('ended')
@@ -166,9 +311,17 @@ export function usePlayback(): Playback {
   function handleError() {
     const currentSession = sessionRef.current
     if (!currentSession) return
-    if (currentSession.index < currentSession.tracks.length - 1) {
+    errorSkips.current += 1
+    const nextIndex = stepRef.current(1)
+    const blocked = nextIndex == null || nextIndex === currentSession.index || errorSkips.current > currentSession.tracks.length
+    if (!blocked && nextIndex != null) {
       setNotice('That recording cannot be played here. Starting the next song.')
-      go(currentSession.index + 1)
+      go(nextIndex)
+      return
+    }
+    if (currentSession.station && errorSkips.current <= currentSession.tracks.length) {
+      setNotice('That recording cannot be played here. Starting the next song.')
+      void continueForward()
       return
     }
     setNotice('That recording cannot be played here.')
@@ -179,6 +332,7 @@ export function usePlayback(): Playback {
     if (state === YT_PLAYING) {
       advancing.current = false
       endedFor.current = null
+      errorSkips.current = 0
       setPhase('playing')
       setNotice(null)
       readProgress()
@@ -234,6 +388,41 @@ export function usePlayback(): Playback {
     host.setAttribute('aria-hidden', concealed ? 'true' : 'false')
   }
 
+  function adoptTracks(existing: QueueTrack[], incoming: QueueTrack[]): QueueTrack[] {
+    const pools = new Map<string, QueueTrack[]>()
+    for (const track of existing) {
+      const key = `${track.songId}:${track.videoId}`
+      const list = pools.get(key)
+      if (list) list.push(track)
+      else pools.set(key, [track])
+    }
+    return incoming.map((track) => {
+      const match = pools.get(`${track.songId}:${track.videoId}`)?.shift()
+      if (match?.uid != null) return { ...track, uid: match.uid, year: track.year ?? match.year }
+      return { ...track, uid: uidRef.current++ }
+    })
+  }
+
+  aheadRef.current = ensureAhead
+  continueRef.current = () => {
+    void continueForward()
+  }
+
+  stepRef.current = (delta) => {
+    const currentSession = sessionRef.current
+    if (!currentSession) return null
+    const track = currentSession.tracks[currentSession.index]
+    if (!track) return null
+    const ids = currentSession.tracks.map((item) => trackKey(item))
+    const order = playOrder(ids, shuffleRef.current, shuffleOrder.current)
+    // A genre run loads the next year instead of wrapping the songs already queued.
+    const repeat = currentSession.station ? 'off' : repeatRef.current === 'all' ? 'all' : 'off'
+    const nextId = stepSongId(order, trackKey(track), delta, repeat)
+    if (nextId == null) return null
+    const index = currentSession.tracks.findIndex((item) => trackKey(item) === nextId)
+    return index >= 0 ? index : null
+  }
+
   const controls = useMemo<PlaybackControls>(() => ({
     playSingle: (track) => {
       const existing = sessionRef.current
@@ -250,23 +439,36 @@ export function usePlayback(): Playback {
         setPhase('playing')
         return
       }
-      commit({ playlistId: null, playlistName: null, tracks: [track], index: 0 })
+      stationGen.current += 1
+      exhaustedTail.current = null
+      commit({ playlistId: null, playlistName: null, tracks: stamp([track]), index: 0, station: null })
       setPhase('playing')
       playVideoId(track.videoId, true)
     },
     playTracks: (input) => {
       if (input.tracks.length === 0) return
-      const index = Math.max(0, Math.min(input.index, input.tracks.length - 1))
-      commit({
+      stationGen.current += 1
+      exhaustedTail.current = null
+      const tracks = stamp(input.tracks)
+      const index = Math.max(0, Math.min(input.index, tracks.length - 1))
+      if (shuffleRef.current) {
+        const start = tracks[index]
+        const ids = tracks.map((item) => trackKey(item))
+        shuffleOrder.current = start ? shuffledAfter(ids, trackKey(start)) : ids
+      }
+      const station = input.station ?? null
+      commit(labeled({
         playlistId: input.playlistId,
         playlistName: input.playlistName,
-        tracks: input.tracks,
+        tracks,
         index,
-      })
+        station,
+      }, index))
       setNotice(null)
       setPhase('playing')
-      const track = input.tracks[index]
+      const track = tracks[index]
       if (track) playVideoId(track.videoId, true)
+      if (station) void aheadRef.current(false)
     },
     toggle: () => {
       const currentSession = sessionRef.current
@@ -291,21 +493,33 @@ export function usePlayback(): Playback {
       }
     },
     next: () => {
-      const currentSession = sessionRef.current
-      if (!currentSession || currentSession.index >= currentSession.tracks.length - 1) return
-      go(currentSession.index + 1)
+      const index = stepRef.current(1)
+      if (index != null) {
+        go(index)
+        return
+      }
+      if (sessionRef.current?.station) continueRef.current()
     },
     previous: () => {
       const currentSession = sessionRef.current
       const player = playerRef.current
       if (!currentSession || !player) return
+      const track = currentSession.tracks[currentSession.index]
+      if (!track) return
       let time = 0
       try {
         time = player.getCurrentTime() || 0
       } catch {
         time = 0
       }
-      if (time > RESTART_AFTER_SECONDS || currentSession.index === 0) {
+      const order = playOrder(
+        currentSession.tracks.map((item) => trackKey(item)),
+        shuffleRef.current,
+        shuffleOrder.current,
+      )
+      const atStart = order.indexOf(trackKey(track)) <= 0
+      const holdStart = currentSession.station != null || repeatRef.current !== 'all'
+      if (time > RESTART_AFTER_SECONDS || (atStart && holdStart)) {
         try {
           player.seekTo(0, true)
           player.playVideo()
@@ -316,7 +530,9 @@ export function usePlayback(): Playback {
         }
         return
       }
-      go(currentSession.index - 1)
+      const index = stepRef.current(-1)
+      if (index == null) return
+      go(index)
     },
     seek: (seconds) => {
       const player = playerRef.current
@@ -329,6 +545,8 @@ export function usePlayback(): Playback {
       }
     },
     close: () => {
+      stationGen.current += 1
+      exhaustedTail.current = null
       wantedRef.current = null
       loadedRef.current = null
       endedFor.current = null
@@ -341,6 +559,26 @@ export function usePlayback(): Playback {
       setPhase('idle')
       setProgress({ current: 0, duration: 0 })
       setNotice(null)
+    },
+    cycleRepeat: () => {
+      const order: RepeatMode[] = ['off', 'all', 'one']
+      const index = order.indexOf(repeatRef.current)
+      const next = order[(index + 1) % order.length] ?? 'off'
+      repeatRef.current = next
+      setRepeatMode(next)
+    },
+    toggleShuffle: () => {
+      const next = !shuffleRef.current
+      shuffleRef.current = next
+      if (next) {
+        const currentSession = sessionRef.current
+        if (currentSession) {
+          const ids = currentSession.tracks.map((track) => trackKey(track))
+          const currentTrack = currentSession.tracks[currentSession.index]
+          shuffleOrder.current = currentTrack ? shuffledAfter(ids, trackKey(currentTrack)) : ids
+        }
+      }
+      setShuffle(next)
     },
     syncPlaylist: (playlistId, playlistName, tracks) => {
       const currentSession = sessionRef.current
@@ -364,7 +602,8 @@ export function usePlayback(): Playback {
         : -1
       if (index < 0 && current) index = tracks.findIndex((track) => track.songId === current.songId)
       if (index < 0) index = Math.min(currentSession.index, tracks.length - 1)
-      const nextTrack = tracks[index]
+      const adopted = adoptTracks(currentSession.tracks, tracks)
+      const nextTrack = adopted[index]
       const videoChanged = nextTrack?.videoId !== current?.videoId
       const orderChanged = !sameQueue(currentSession.tracks, tracks)
       const labelChanged = currentSession.playlistName !== playlistName
@@ -372,8 +611,17 @@ export function usePlayback(): Playback {
           track.title !== tracks[trackIndex]?.title || track.artist !== tracks[trackIndex]?.artist
         ))
       if (!videoChanged && !orderChanged && !labelChanged && index === currentSession.index) return
-      commit({ ...currentSession, playlistName, tracks, index })
+      commit({ ...currentSession, playlistName, tracks: adopted, index })
       if (videoChanged && nextTrack) playVideoId(nextTrack.videoId, true)
+    },
+    setStationLoader: (loader) => {
+      loaderRef.current = loader
+    },
+    setStationCatalog: (catalog) => {
+      catalogRef.current = catalog
+    },
+    prefetchStation: () => {
+      void aheadRef.current(false)
     },
     registerSlot: (name, element) => {
       if (slots.current[name] === element) return
@@ -502,6 +750,25 @@ export function usePlayback(): Playback {
   }, [placed, frameKey])
 
   const current = session ? session.tracks[session.index] ?? null : null
+  const order = session
+    ? playOrder(session.tracks.map((track) => track.uid ?? track.songId), shuffle, shuffleOrder.current)
+    : []
+  const currentKey = current ? current.uid ?? current.songId : null
+  const orderIndex = currentKey == null ? -1 : order.indexOf(currentKey)
+  const repeatWrap = session?.station ? 'off' as const : repeatMode === 'all' ? 'all' as const : 'off' as const
+  const queuedNext = currentKey != null && stepSongId(order, currentKey, 1, repeatWrap) != null
+  const hasNext = current != null && (queuedNext || session?.station != null)
+  const wrapped = repeatWrap === 'all' && orderIndex >= 0
+    ? [...order.slice(orderIndex + 1), ...order.slice(0, orderIndex)]
+    : orderIndex >= 0
+      ? order.slice(orderIndex + 1)
+      : []
+  const upNext = wrapped
+    .slice(0, 4)
+    .flatMap((key) => {
+      const track = session?.tracks.find((item) => (item.uid ?? item.songId) === key)
+      return track ? [track] : []
+    })
 
-  return { session, phase, progress, notice, current, playerFailed, controls }
+  return { session, phase, progress, notice, current, playerFailed, repeatMode, shuffle, hasNext, upNext, controls }
 }

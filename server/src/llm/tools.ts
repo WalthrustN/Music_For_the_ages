@@ -1,3 +1,4 @@
+import { normalize } from '@chart-archive/db'
 import type { PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 import {
@@ -15,6 +16,8 @@ import {
   createMixPlaylist,
   createRandomPlaylist,
   findMixPlaylist,
+  getMixPlaylist,
+  matchMixPlaylists,
 } from '../playlists.js'
 import type { ToolDefinition } from './types.js'
 
@@ -44,6 +47,21 @@ const argumentSchemas = {
     name: z.string().trim().min(1).max(120).optional(),
     genres: z.array(z.string().trim().min(1)).min(1).max(14),
     count: z.number().int().min(1).max(40).optional(),
+  }),
+  add_songs_by_name: z.object({
+    playlist_id: z.number().int().positive().optional(),
+    name: z.string().trim().min(1).max(120).optional(),
+    songs: z.array(z.string().trim().min(1).max(200)).min(1).max(12),
+  }),
+  play_playlist: z.object({
+    name: z.string().trim().min(1).max(120),
+    start: z.boolean().optional(),
+  }),
+  catalog: z.object({
+    kind: z.enum(['counts', 'playlists', 'genre_years', 'lookup']),
+    genre: z.string().trim().min(1).optional(),
+    name: z.string().trim().min(1).max(200).optional(),
+    subject: z.enum(['songs', 'artists', 'playlists', 'recordings', 'charts', 'all']).optional(),
   }),
   set_ui_action: z.discriminatedUnion('type', [
     z.object({ type: z.literal('showChart'), genre: z.string().min(1), year }),
@@ -135,6 +153,33 @@ export const TOOL_DEFINITIONS: ToolDefinition[] = [
     }, ['genres']),
   },
   {
+    name: 'add_songs_by_name',
+    description: 'Add archive songs to a playlist by title. Resolves each title. If a title matches several songs, adds none of those and returns the choices. Do not guess.',
+    parameters: objectSchema({
+      playlist_id: { type: 'integer' },
+      name: { type: 'string', description: 'Playlist name, if playlist_id is omitted' },
+      songs: { type: 'array', items: { type: 'string' }, description: 'Song titles to resolve in the archive' },
+    }, ['songs']),
+  },
+  {
+    name: 'play_playlist',
+    description: 'Open a saved playlist by name. start true also begins playback. If several playlists match, returns their names and changes nothing.',
+    parameters: objectSchema({
+      name: { type: 'string' },
+      start: { type: 'boolean', description: 'True plays the playlist. False only opens it. Defaults to true.' },
+    }, ['name']),
+  },
+  {
+    name: 'catalog',
+    description: 'Read-only archive facts: song, artist, playlist, and recording counts; playlist names; years that have charts or recordings for one genre; or whether a name is in the archive. Results are bounded. Does not list every song.',
+    parameters: objectSchema({
+      kind: { type: 'string', enum: ['counts', 'playlists', 'genre_years', 'lookup'] },
+      genre: { type: 'string', description: 'Genre slug for genre_years' },
+      name: { type: 'string', description: 'Artist or song name for lookup' },
+      subject: { type: 'string', enum: ['songs', 'artists', 'playlists', 'recordings', 'charts', 'all'] },
+    }, ['kind']),
+  },
+  {
     name: 'set_ui_action',
     description: 'Ask the screen to show a chart, the last search, a rank, an artist, or to play a song. playSong looks the song up by songId from search_songs or song.id from get_chart and starts that recording when the archive has one.',
     parameters: objectSchema({
@@ -163,6 +208,12 @@ export type UiAction =
       genre?: string
       year?: number
       rank?: number
+    }
+  | {
+      type: 'playPlaylist'
+      playlistId: number
+      name: string
+      tracks: { songId: number; title: string; artist: string; videoId: string }[]
     }
   | { type: 'showPlaylist'; playlistId: number }
 
@@ -207,6 +258,231 @@ export function answerForPlayback(answer: string, action: UiAction | undefined, 
   }
   if (finishedPlay || !answer.trim() || !deniesRecording) return missing
   return answer
+}
+
+type SongChoice = { songId: number; title: string; artist: string; year: number }
+
+function songChoice(hit: SearchHit): SongChoice {
+  return { songId: hit.songId, title: hit.title, artist: hit.artistName, year: hit.year }
+}
+
+function sameTitle(query: string, hit: SearchHit): boolean {
+  const wanted = normalize(query)
+  if (!wanted) return false
+  const title = normalize(hit.title)
+  const artist = normalize(hit.artistName)
+  if (title === wanted || `${artist} ${title}` === wanted || `${title} ${artist}` === wanted) return true
+  const credited = wanted.match(/^(.*?)\s+by\s+(.+)$/)
+  return Boolean(credited && credited[1] === title && credited[2] === artist)
+}
+
+async function resolveSongQuery(db: PrismaClient, query: string) {
+  const results = await searchSongs(db, { text: query, limit: 8 })
+  const unique: SearchHit[] = []
+  const seen = new Set<number>()
+  for (const hit of results) {
+    if (seen.has(hit.songId)) continue
+    seen.add(hit.songId)
+    unique.push(hit)
+  }
+  if (unique.length === 0) return { status: 'none' as const, query }
+  const exact = unique.filter((hit) => sameTitle(query, hit))
+  if (exact.length === 1) return { status: 'one' as const, query, hit: songChoice(exact[0]) }
+  if (exact.length > 1) return { status: 'many' as const, query, options: exact.slice(0, 4).map(songChoice) }
+  if (unique.length === 1) return { status: 'one' as const, query, hit: songChoice(unique[0]) }
+  return { status: 'many' as const, query, options: unique.slice(0, 4).map(songChoice) }
+}
+
+function playlistTracks(playlist: NonNullable<Awaited<ReturnType<typeof getMixPlaylist>>>) {
+  const tracks: { songId: number; title: string; artist: string; videoId: string }[] = []
+  for (const entry of playlist.entries) {
+    const videoId = entry.song.youtubeVideoId
+    if (!videoId) continue
+    tracks.push({
+      songId: entry.song.id,
+      title: entry.song.title,
+      artist: entry.artist.name,
+      videoId,
+    })
+  }
+  return tracks
+}
+
+async function addSongsByName(
+  db: PrismaClient,
+  writer: PrismaClient | null,
+  args: z.infer<typeof argumentSchemas.add_songs_by_name>,
+  ctx: ToolContext,
+) {
+  if (!writer) return { error: 'Playlist edits are not available.' }
+  if (!args.playlist_id && !args.name) return { error: 'Provide playlist_id or name.' }
+
+  let playlistId = 0
+  let playlistName = args.name ?? ''
+  if (args.playlist_id) {
+    const target = await findMixPlaylist(writer, { playlistId: args.playlist_id })
+    if ('error' in target) return { error: target.error }
+    playlistId = target.id
+    playlistName = target.name
+  } else {
+    const matched = await matchMixPlaylists(writer, args.name ?? '')
+    if (matched.match === 'none') return { error: `No playlist named "${args.name}".` }
+    if (matched.match === 'many') return { choices: matched.names, note: 'Ask which playlist. Nothing was added.' }
+    playlistId = matched.id
+    playlistName = matched.name
+  }
+
+  const firstPass: Awaited<ReturnType<typeof resolveSongQuery>>[] = []
+  for (const query of args.songs) firstPass.push(await resolveSongQuery(db, query))
+  const resolved = args.songs.length > 1 && firstPass.every((item) => item.status === 'none')
+    ? [await resolveSongQuery(db, args.songs.join(' and '))]
+    : firstPass
+
+  const ids = [...new Set(resolved.flatMap((item) => (item.status === 'one' ? [item.hit.songId] : [])))]
+  const unresolved = resolved.flatMap((item) => (
+    item.status === 'one' ? [] : [{
+      query: item.query,
+      reason: item.status === 'none' ? 'missing' as const : 'ambiguous' as const,
+      options: item.status === 'many' ? item.options : [],
+    }]
+  ))
+
+  ctx.action = { type: 'showPlaylist', playlistId }
+  if (ids.length === 0) {
+    return {
+      playlist: { id: playlistId, name: playlistName },
+      added: [],
+      alreadyOnPlaylist: 0,
+      unresolved,
+    }
+  }
+
+  const result = await addSongsToPlaylist(writer, playlistId, ids)
+  if ('error' in result) {
+    return { error: result.error, playlist: { id: playlistId, name: playlistName }, unresolved }
+  }
+  ctx.action = { type: 'showPlaylist', playlistId: result.playlist.id }
+  return {
+    playlist: { id: result.playlist.id, name: result.playlist.name, entryCount: result.playlist.entryCount },
+    added: result.added.map((song) => ({ songId: song.songId, title: song.title, artist: song.artist })),
+    alreadyOnPlaylist: result.alreadyOnPlaylist,
+    unresolved,
+  }
+}
+
+async function playNamedPlaylist(
+  db: PrismaClient,
+  args: z.infer<typeof argumentSchemas.play_playlist>,
+  ctx: ToolContext,
+) {
+  const matched = await matchMixPlaylists(db, args.name)
+  if (matched.match === 'none') return { error: `No playlist named "${args.name}".` }
+  if (matched.match === 'many') return { choices: matched.names, note: 'Ask which playlist. Nothing was opened.' }
+  const playlist = await getMixPlaylist(db, matched.id)
+  if (!playlist) return { error: `No playlist named "${args.name}".` }
+  const tracks = playlistTracks(playlist)
+  const start = args.start !== false && tracks.length > 0
+  ctx.action = start
+    ? { type: 'playPlaylist', playlistId: playlist.id, name: playlist.name, tracks }
+    : { type: 'showPlaylist', playlistId: playlist.id }
+  return {
+    playlist: { id: playlist.id, name: playlist.name, entryCount: playlist.entryCount },
+    started: start,
+    playable: tracks.length,
+  }
+}
+
+async function catalogFacts(
+  db: PrismaClient,
+  args: z.infer<typeof argumentSchemas.catalog>,
+) {
+  if (args.kind === 'counts') {
+    const [songs, artists, playlists, recordings, coverage] = await Promise.all([
+      db.song.count(),
+      db.artist.count(),
+      db.playlist.count({ where: { kind: 'mix' } }),
+      db.song.count({ where: { youtubeVideoId: { not: null } } }),
+      listCoverage(db),
+    ])
+    return {
+      subject: args.subject ?? 'all',
+      songs,
+      artists,
+      playlists,
+      recordings,
+      chartsOnRecord: coverage.filter((row) => row.entryCount > 0).length,
+    }
+  }
+
+  if (args.kind === 'playlists') {
+    const [total, lists] = await Promise.all([
+      db.playlist.count({ where: { kind: 'mix' } }),
+      db.playlist.findMany({
+        where: { kind: 'mix' },
+        orderBy: { updatedAt: 'desc' },
+        take: 40,
+        select: { id: true, name: true, _count: { select: { entries: true } } },
+      }),
+    ])
+    return {
+      total,
+      playlists: lists.map((list) => ({ id: list.id, name: list.name, entryCount: list._count.entries })),
+      truncated: total > lists.length,
+    }
+  }
+
+  if (args.kind === 'genre_years') {
+    if (!args.genre) return { error: 'Name a genre.' }
+    const genre = await db.genre.findUnique({ where: { slug: args.genre } })
+      ?? await db.genre.findFirst({ where: { name: { equals: args.genre, mode: 'insensitive' } } })
+    if (!genre) return { error: `Unknown genre "${args.genre}"` }
+    const [coverage, charts] = await Promise.all([
+      listCoverage(db),
+      db.chart.findMany({
+        where: {
+          genreId: genre.id,
+          entries: { some: { song: { youtubeVideoId: { not: null } } } },
+        },
+        select: { year: true },
+        orderBy: { year: 'asc' },
+      }),
+    ])
+    const chartYears = coverage
+      .filter((row) => row.genreSlug === genre.slug && row.entryCount > 0)
+      .map((row) => row.year)
+    const recordingYears = [...new Set(charts.map((chart) => chart.year))]
+    return {
+      genre: genre.name,
+      slug: genre.slug,
+      chartYears,
+      recordingYears,
+      chartYearCount: chartYears.length,
+      recordingYearCount: recordingYears.length,
+    }
+  }
+
+  if (!args.name) return { error: 'Name an artist or song.' }
+  const [artists, songs] = await Promise.all([
+    findArtistsByName(db, args.name),
+    searchSongs(db, { text: args.name, limit: 5 }),
+  ])
+  const unique: SearchHit[] = []
+  const seen = new Set<number>()
+  for (const hit of songs) {
+    if (seen.has(hit.songId)) continue
+    seen.add(hit.songId)
+    unique.push(hit)
+  }
+  return {
+    query: args.name,
+    artist: artists[0] ? { id: artists[0].id, name: artists[0].name, exact: artists[0].exact } : null,
+    songs: unique.slice(0, 5).map((hit) => ({
+      songId: hit.songId,
+      title: hit.title,
+      artist: hit.artistName,
+      year: hit.year,
+    })),
+  }
 }
 
 export function parseToolArgs(name: string, raw: unknown): { ok: true; data: unknown } | { ok: false; error: string } {
@@ -330,6 +606,21 @@ export async function executeTool(
       songs: result.songs.map((song) => ({ songId: song.songId, title: song.title, artist: song.artist })),
       note: result.playlist.note,
     }
+  }
+
+  if (name === 'add_songs_by_name') {
+    const args = parsed.data as z.infer<typeof argumentSchemas.add_songs_by_name>
+    return addSongsByName(db, writer, args, ctx)
+  }
+
+  if (name === 'play_playlist') {
+    const args = parsed.data as z.infer<typeof argumentSchemas.play_playlist>
+    return playNamedPlaylist(db, args, ctx)
+  }
+
+  if (name === 'catalog') {
+    const args = parsed.data as z.infer<typeof argumentSchemas.catalog>
+    return catalogFacts(db, args)
   }
 
   if (name === 'set_ui_action') {
